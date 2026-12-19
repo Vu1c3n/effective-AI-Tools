@@ -1,0 +1,1 @@
+{"name": "Long Text Splitter", "description": "Split long text into numbered parts under a token limit, with wait-for-all instructions. Offline.", "icon": "\u2702\ufe0f", "order": 70, "version": "1.1.0", "bundled": true, "category": "context"}

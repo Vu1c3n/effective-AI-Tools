@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Custom Instructions Builder</title><style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);--bg-2:light-dark(#e8dfd0,#141920);--surface:light-dark(#fffdf9,#1a1f26);--surface-2:light-dark(#f6f0e6,#222831);--field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);--mute:light-dark(#5a554d,#aaa498);--line:light-dark(#e0d7c9,#2b323d);--line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);--iron-deep:light-dark(#25324c,#2b3b5a);--iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);--ember-ink:light-dark(#ffffff,#1c0d03);--ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);--ok-soft:light-dark(#e3f3ea,#15291e);--warn:light-dark(#94470a,#f5b45c);--warn-soft:light-dark(#fdf1e1,#33260f);--err:light-dark(#b42318,#ff9a90);--err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));--sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;--t-l:clamp(1.06rem,1rem + .3vw,1.22rem);--t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);--ease:cubic-bezier(.2,.7,.2,1)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+code{font:.9em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px);min-width:0}
+.card.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0 0 var(--s3);color:var(--iron);display:flex;align-items:center;gap:10px}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+label{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1)}
+textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;display:block;font:16px/1.5 var(--f-mono)}
+select{min-height:44px;cursor:pointer;width:auto!important;max-width:100%}
+:is(textarea,select,input):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{accent-color:var(--ember);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:var(--t-s);font-weight:400;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button.primary{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.primary:hover{background:color-mix(in oklab,var(--ember) 86%,#000)}
+button.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.small{min-height:36px;padding:6px 10px;font-size:var(--t-s)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}.grow{flex:1 1 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 var(--s4)}
+.stat{display:inline-flex;gap:4px;align-items:baseline;background:var(--iron-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:var(--t-xs);color:var(--mute)}.stat b{color:var(--iron);font-size:var(--t-s)}
+.muted{color:var(--mute);font-size:var(--t-s)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--iron-deep);color:#fff;padding:10px 16px;border-radius:var(--r2);font-weight:600;box-shadow:var(--sh2);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none;z-index:50}.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted.grow{flex-basis:220px}
+</style><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const estTok=t=>Math.ceil((t||'').length/4);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copyText(t){if(!t){toast('Nothing to copy');return}try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function debounce(f,ms=300){let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}}
+// Toolbox "Send to tool": the app fires this event with {text, from}. A tool that handles it calls preventDefault().
+window.addEventListener('toolbox-receive',e=>{if(typeof window.TB_RECEIVE!=='function')return;e.preventDefault();try{window.TB_RECEIVE(String(e.detail&&e.detail.text||''),String(e.detail&&e.detail.from||''))}catch(err){}toast('Received '+(e.detail&&e.detail.text||'').length.toLocaleString('en-US')+' characters')});
+</script></head><body>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);color:var(--ink);font-weight:500;cursor:pointer;min-height:38px}
+.chips label:has(input:checked){background:var(--ember-soft);border-color:color-mix(in oklab,var(--ember) 45%,transparent);color:var(--ember);font-weight:600}
+.chips input{width:16px;height:16px}
+.seg{justify-self:start;display:inline-flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r2);flex-wrap:wrap}
+.seg button{min-height:38px;border:0;background:transparent;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--surface);color:var(--ember);box-shadow:var(--sh1),inset 0 0 0 1px color-mix(in oklab,var(--ember) 35%,transparent)}
+.over{color:var(--err)!important}
+</style>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">🧭</span><div><h1>Custom Instructions Builder</h1><p class="sub">Write standing instructions once: who you are, how you want answers, what to avoid. Get them formatted for Claude Projects or styles, ChatGPT custom instructions, or any system prompt. Keep several profiles.</p></div></div><span class="pill">Runs in your browser · 0 AI tokens</span></header>
+<main>
+<section class="card">
+ <h2>Profile</h2>
+ <div class="row"><select id="prof" aria-label="Profile" style="min-width:220px"></select><button id="pnew">+ New</button><button id="pdup">Duplicate</button><button id="pren">Rename</button><span class="grow"></span><button class="danger" id="pdel">Delete</button></div>
+ <div class="row" id="nrow" hidden style="margin-top:var(--s2)"><input id="nname" class="grow" aria-label="Profile name" style="flex-basis:200px"><button class="primary" id="nok">OK</button><button id="ncancel">Cancel</button></div>
+ <p class="muted" style="margin-bottom:0">Changes save automatically to the selected profile.</p>
+</section>
+<section class="card">
+ <h2><span class="step">1</span>About you and the job</h2>
+ <div class="two">
+  <div><label for="f-me">Who you are (role, skills, setup)</label><textarea id="f-me" placeholder="e.g. Solo developer on Windows, comfortable with JavaScript and Python, new to Rust."></textarea></div>
+  <div><label for="f-goal">What you mostly use the AI for</label><textarea id="f-goal" placeholder="e.g. Building small desktop tools, debugging, writing docs."></textarea></div>
+  <div><label for="f-role">Role the AI should take (optional)</label><textarea id="f-role" style="min-height:64px" placeholder="e.g. A senior engineer who reviews before writing code."></textarea></div>
+  <div><label for="f-ctx">Standing context (optional)</label><textarea id="f-ctx" style="min-height:64px" placeholder="e.g. Time zone, tools you use, project names."></textarea></div>
+ </div>
+</section>
+<section class="card">
+ <h2><span class="step">2</span>How answers should look</h2>
+ <div class="row" style="gap:var(--s2) var(--s4)">
+  <label class="chk">Length <select id="f-len"><option value="">AI decides</option><option>Short: the minimum that fully answers</option><option>Medium: answer plus the key reasons</option><option>Thorough: full detail when the topic is complex</option></select></label>
+  <label class="chk">Tone <select id="f-tone"><option value="">AI decides</option><option>Direct and plain</option><option>Friendly and casual</option><option>Professional</option><option>Teacher: explain step by step</option></select></label>
+  <label class="chk">Language level <select id="f-lvl"><option value="">AI decides</option><option>Expert: skip the basics</option><option>Intermediate</option><option>Beginner: define terms</option></select></label>
+ </div>
+ <label>Habits to follow</label>
+ <div class="chips" id="do"></div>
+ <label>Habits to avoid</label>
+ <div class="chips" id="dont"></div>
+ <label for="f-unsure">When something is unclear</label>
+ <select id="f-unsure"><option value="assume">Make a reasonable assumption, say it in one line, and continue</option><option value="ask">Ask one short question before starting</option><option value="">AI decides</option></select>
+ <label for="f-rules">Your own rules, one per line</label>
+ <textarea id="f-rules" placeholder="e.g. Use metric units.&#10;Code: complete files, no placeholders."></textarea>
+</section>
+<section class="card hero">
+ <h2><span class="step">3</span>Your instructions</h2>
+ <div class="seg" role="group" aria-label="Format"><button data-t="claude" aria-pressed="true">Claude (Projects, styles)</button><button data-t="gpt" aria-pressed="false">ChatGPT custom instructions</button><button data-t="sys" aria-pressed="false">Any system prompt</button></div>
+ <div id="one"><textarea id="out" readonly style="min-height:260px;margin-top:var(--s3)"></textarea>
+  <div class="row" style="margin-top:var(--s3)"><span class="stat">≈ <b id="tok">0</b> tokens</span><span class="stat"><b id="chars">0</b> chars</span><span class="muted grow">These are sent with every message, so shorter costs less.</span><button class="primary" id="copy">Copy</button></div></div>
+ <div id="gpt" hidden>
+  <div class="row" style="margin-top:var(--s3)"><span class="muted grow">ChatGPT has two boxes. Each has a character limit that has been 1,500; check yours and adjust:</span><label class="chk">Limit <input type="number" id="lim" value="1500" min="100" step="100" style="width:110px"></label></div>
+  <label for="g1">Box 1: what should ChatGPT know about you?</label><textarea id="g1" readonly style="min-height:140px"></textarea>
+  <div class="row" style="margin-top:var(--s2)"><span class="stat"><b id="g1c">0</b> chars</span><span class="grow"></span><button id="g1copy">Copy box 1</button></div>
+  <label for="g2">Box 2: how should ChatGPT respond?</label><textarea id="g2" readonly style="min-height:180px"></textarea>
+  <div class="row" style="margin-top:var(--s2)"><span class="stat"><b id="g2c">0</b> chars</span><span class="grow"></span><button class="primary" id="g2copy">Copy box 2</button></div>
+ </div>
+</section>
+</main>
+<script>
+const KEY='instructions-builder.state';
+const DO=[['answer-first','Lead with the answer'],['examples','Give concrete examples'],['steps','Use numbered steps for procedures'],['tables','Use tables for comparisons'],['uncertain','Say "I don\'t know" when unsure'],['sources','Name sources for facts that could be wrong'],['challenge','Point out flaws in my plan'],['recommend','Recommend one option, don\'t just list them'],['complete','Give complete code, no placeholders'],['tradeoffs','Mention the main trade-off']];
+const DONT=[['fluff','Greetings, flattery, filler'],['recap','Closing recaps and offers to help more'],['restate','Restating my question'],['disclaimers','Needless disclaimers and warnings'],['apology','Apologies'],['hedge','Vague hedging'],['emdash','Em dashes'],['emoji','Emoji'],['headers','Headings on short answers'],['invent','Invented facts, quotes or sources']];
+const TXT={'answer-first':'Lead with the answer or result, then explain briefly.',examples:'Use concrete examples.',steps:'Use numbered steps for procedures.',tables:'Use a table when comparing options.',uncertain:'If you are not sure or lack information, say so plainly.',sources:'For facts that could be wrong or out of date, say where they come from.',challenge:'Point out flaws or risks in my approach instead of just following it.',recommend:'When there are options, recommend one and say why.',complete:'When writing code, give complete, runnable code with no placeholders.',tradeoffs:'Mention the main trade-off of a recommendation.',
+ fluff:'greetings, flattery or filler',recap:'closing recaps or offers of more help',restate:'restating my question',disclaimers:'disclaimers or warnings unless there is a real risk',apology:'apologies',hedge:'vague hedging (be specific about what something depends on)',emdash:'em dashes',emoji:'emoji',headers:'headings on short answers',invent:'invented facts, quotes or sources'};
+const SEED={cur:'General',profiles:{'General':{me:'',goal:'',role:'',ctx:'',len:'Short: the minimum that fully answers',tone:'Direct and plain',lvl:'',unsure:'assume',rules:'',do:['answer-first','uncertain','recommend','examples'],dont:['fluff','recap','restate','invent']},
+ 'Coding':{me:'',goal:'Writing and debugging code.',role:'A senior engineer who checks the approach before writing code.',ctx:'',len:'Medium: answer plus the key reasons',tone:'Direct and plain',lvl:'Expert: skip the basics',unsure:'ask',rules:'Explain the cause of a bug before the fix.',do:['answer-first','complete','challenge','tradeoffs','uncertain'],dont:['fluff','recap','disclaimers','apology','invent']},
+ 'Writing editor':{me:'',goal:'Editing my writing.',role:'A sharp editor who keeps my voice.',ctx:'',len:'',tone:'Professional',lvl:'',unsure:'assume',rules:'Show changes as before and after.\nKeep my meaning; never add claims.',do:['examples','recommend'],dont:['fluff','recap','emdash','hedge','invent']}}};
+let S=store.get(KEY,null);if(!S||!S.profiles||!Object.keys(S.profiles).length)S=structuredClone(SEED);if(!S.profiles[S.cur])S.cur=Object.keys(S.profiles)[0];let target=S.target||'claude';
+const P=()=>S.profiles[S.cur];const save=debounce(()=>{S.target=target;store.set(KEY,S)},300);
+const F={me:'#f-me',goal:'#f-goal',role:'#f-role',ctx:'#f-ctx',len:'#f-len',tone:'#f-tone',lvl:'#f-lvl',unsure:'#f-unsure',rules:'#f-rules'};
+function chips(box,list,key){const b=$(box);b.innerHTML='';list.forEach(([id,lab])=>{const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=(P()[key]||[]).includes(id);c.onchange=()=>{const a=new Set(P()[key]||[]);c.checked?a.add(id):a.delete(id);P()[key]=[...a];build()};l.append(c,document.createTextNode(lab));b.appendChild(l)})}
+function load(){const p=P();Object.entries(F).forEach(([k,s])=>$(s).value=p[k]??'');chips('#do',DO,'do');chips('#dont',DONT,'dont');
+ $('#prof').innerHTML='';Object.keys(S.profiles).forEach(n=>{const o=document.createElement('option');o.textContent=n;o.value=n;$('#prof').appendChild(o)});$('#prof').value=S.cur;build()}
+function parts(){const p=P(),L=[];const rules=(p.rules||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ const style=[];if(p.len)style.push('Length: '+p.len.replace(/:\s*/,', ').toLowerCase()+'.');if(p.tone)style.push('Tone: '+p.tone.toLowerCase()+'.');if(p.lvl)style.push('Level: '+p.lvl.replace(':',',').toLowerCase()+'.');
+ (p.do||[]).forEach(d=>TXT[d]&&style.push(TXT[d]));const av=(p.dont||[]).map(d=>TXT[d]).filter(Boolean);if(av.length)style.push('Avoid '+(av.length>1?av.slice(0,-1).join(', ')+' and '+av.at(-1):av[0])+'.');
+ if(p.unsure==='assume')style.push('If something is unclear, make the most reasonable assumption, state it in one line, and continue. Ask only if the answer would change materially.');else if(p.unsure==='ask')style.push('If my request is unclear, ask one short question before starting.');
+ return{me:[p.me,p.goal&&('I mostly use you for: '+p.goal.replace(/\.?$/,'.')),p.ctx].map(s=>(s||'').trim()).filter(Boolean),role:(p.role||'').trim(),style,rules}}
+function build(){const x=parts();let o='';
+ if(target==='claude'){if(x.role)o+='<role>\n'+x.role+'\n</role>\n\n';if(x.me.length)o+='<about_me>\n'+x.me.join('\n')+'\n</about_me>\n\n';if(x.style.length)o+='<response_style>\n'+x.style.map(s=>'- '+s).join('\n')+'\n</response_style>\n\n';if(x.rules.length)o+='<rules>\n'+x.rules.map(s=>'- '+s).join('\n')+'\n</rules>'}
+ else if(target==='sys'){if(x.role)o+=(/^(you are|act as)/i.test(x.role)?x.role:'You are '+x.role.replace(/^a /i,'a ').replace(/^./,c=>c.toLowerCase()))+'\n\n';if(x.me.length)o+='## About the user\n'+x.me.join('\n')+'\n\n';if(x.style.length)o+='## How to respond\n'+x.style.map(s=>'- '+s).join('\n')+'\n\n';if(x.rules.length)o+='## Rules\n'+x.rules.map(s=>'- '+s).join('\n')}
+ o=o.trim();$('#out').value=o;$('#tok').textContent=estTok(o);$('#chars').textContent=o.length;
+ const g1=x.me.join('\n'),g2=[x.role&&('Act as '+x.role.replace(/^(you are|act as)\s+/i,'')),...x.style.map(s=>'- '+s),...x.rules.map(s=>'- '+s)].filter(Boolean).join('\n');
+ $('#g1').value=g1;$('#g2').value=g2;const lim=+$('#lim').value||1500;[['g1c',g1],['g2c',g2]].forEach(([id,t])=>{$('#'+id).textContent=t.length+' / '+lim;$('#'+id).parentElement.classList.toggle('over',t.length>lim)});
+ $('#one').hidden=target==='gpt';$('#gpt').hidden=target!=='gpt';$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===target));save()}
+Object.entries(F).forEach(([k,s])=>{$(s).oninput=$(s).onchange=()=>{P()[k]=$(s).value;build()}});
+$$('.seg button').forEach(b=>b.onclick=()=>{target=b.dataset.t;build()});$('#lim').oninput=build;
+$('#copy').onclick=()=>copyText($('#out').value);$('#g1copy').onclick=()=>copyText($('#g1').value);$('#g2copy').onclick=()=>copyText($('#g2').value);
+$('#prof').onchange=()=>{S.cur=$('#prof').value;load()};
+let pending=null;
+function askName(d,fn){pending=fn;$('#nrow').hidden=false;$('#nname').value=d;$('#nname').focus();$('#nname').select()}
+function doName(){const n=$('#nname').value.trim();if(!n)return toast('Type a name');if(S.profiles[n]&&n!==S.cur)return toast('That name is taken');const f=pending;pending=null;$('#nrow').hidden=true;f(n);load()}
+$('#nok').onclick=doName;$('#nname').onkeydown=e=>{if(e.key==='Enter')doName();if(e.key==='Escape')$('#ncancel').onclick()};$('#ncancel').onclick=()=>{pending=null;$('#nrow').hidden=true};
+$('#pnew').onclick=()=>askName('New profile',n=>{S.profiles[n]={me:'',goal:'',role:'',ctx:'',len:'',tone:'',lvl:'',unsure:'assume',rules:'',do:[],dont:[]};S.cur=n});
+$('#pdup').onclick=()=>askName(S.cur+' copy',n=>{S.profiles[n]=structuredClone(P());S.cur=n});
+$('#pren').onclick=()=>askName(S.cur,n=>{if(n===S.cur)return;const o={};Object.keys(S.profiles).forEach(k=>o[k===S.cur?n:k]=S.profiles[k]);S.profiles=o;S.cur=n});
+$('#pdel').onclick=()=>{if(Object.keys(S.profiles).length<2)return toast('Keep at least one profile');if(!confirm('Delete profile "'+S.cur+'"?'))return;delete S.profiles[S.cur];S.cur=Object.keys(S.profiles)[0];load()};
+load();
+</script>
+</body></html>

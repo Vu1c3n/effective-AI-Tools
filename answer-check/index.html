@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Answer Check</title><style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);--bg-2:light-dark(#e8dfd0,#141920);--surface:light-dark(#fffdf9,#1a1f26);--surface-2:light-dark(#f6f0e6,#222831);--field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);--mute:light-dark(#5a554d,#aaa498);--line:light-dark(#e0d7c9,#2b323d);--line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);--iron-deep:light-dark(#25324c,#2b3b5a);--iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);--ember-ink:light-dark(#ffffff,#1c0d03);--ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);--ok-soft:light-dark(#e3f3ea,#15291e);--warn:light-dark(#94470a,#f5b45c);--warn-soft:light-dark(#fdf1e1,#33260f);--err:light-dark(#b42318,#ff9a90);--err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));--sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;--t-l:clamp(1.06rem,1rem + .3vw,1.22rem);--t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);--ease:cubic-bezier(.2,.7,.2,1)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+code{font:.9em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px);min-width:0}
+.card.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0 0 var(--s3);color:var(--iron);display:flex;align-items:center;gap:10px}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+label{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1)}
+textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;display:block;font:16px/1.5 var(--f-mono)}
+select{min-height:44px;cursor:pointer;width:auto!important;max-width:100%}
+:is(textarea,select,input):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{accent-color:var(--ember);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:var(--t-s);font-weight:400;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button.primary{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.primary:hover{background:color-mix(in oklab,var(--ember) 86%,#000)}
+button.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.small{min-height:36px;padding:6px 10px;font-size:var(--t-s)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}.grow{flex:1 1 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 var(--s4)}
+.stat{display:inline-flex;gap:4px;align-items:baseline;background:var(--iron-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:var(--t-xs);color:var(--mute)}.stat b{color:var(--iron);font-size:var(--t-s)}
+.muted{color:var(--mute);font-size:var(--t-s)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--iron-deep);color:#fff;padding:10px 16px;border-radius:var(--r2);font-weight:600;box-shadow:var(--sh2);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none;z-index:50}.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted.grow{flex-basis:220px}
+</style><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const estTok=t=>Math.ceil((t||'').length/4);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copyText(t){if(!t){toast('Nothing to copy');return}try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function debounce(f,ms=300){let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}}
+// Toolbox "Send to tool": the app fires this event with {text, from}. A tool that handles it calls preventDefault().
+window.addEventListener('toolbox-receive',e=>{if(typeof window.TB_RECEIVE!=='function')return;e.preventDefault();try{window.TB_RECEIVE(String(e.detail&&e.detail.text||''),String(e.detail&&e.detail.from||''))}catch(err){}toast('Received '+(e.detail&&e.detail.text||'').length.toLocaleString('en-US')+' characters')});
+</script></head><body>
+<style>
+.tabs{justify-self:start;display:inline-flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r2)}
+.tabs button{min-height:38px;border:0;background:transparent;color:var(--mute)}.tabs button[aria-selected=true]{background:var(--surface);color:var(--ember);box-shadow:var(--sh1),inset 0 0 0 1px color-mix(in oklab,var(--ember) 35%,transparent)}
+.view{white-space:pre-wrap;word-wrap:break-word;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:12px 14px;min-height:120px;max-height:60vh;overflow:auto;font:15px/1.6 var(--f-body)}
+mark{border-radius:4px;padding:0 2px;color:inherit}
+mark.verify{background:var(--err-soft);box-shadow:inset 0 -2px 0 var(--err)}mark.hedge{background:var(--warn-soft);box-shadow:inset 0 -2px 0 var(--warn)}
+mark.absolute{background:var(--ember-soft);box-shadow:inset 0 -2px 0 var(--ember)}mark.filler{background:var(--iron-soft);box-shadow:inset 0 -2px 0 var(--line-2);text-decoration:line-through;text-decoration-color:var(--mute)}
+.legend{display:flex;gap:var(--s2);flex-wrap:wrap}.legend .stat{cursor:pointer}.legend .stat[aria-pressed=false]{opacity:.45}
+ins{background:var(--ok-soft);color:var(--ok);text-decoration:none;box-shadow:inset 0 -2px 0 var(--ok)}del{background:var(--err-soft);color:var(--err)}
+#flags li{margin:4px 0}#flags q{font-style:italic}
+</style>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">🔍</span><div><h1>Answer Check</h1><p class="sub">Paste an AI answer to spot claims worth verifying, hedging, overconfidence and filler, then get a ready follow-up prompt. Or compare two answers word by word.</p></div></div><span class="pill">Runs in your browser · 0 AI tokens</span></header>
+<main>
+<div class="tabs" role="tablist"><button role="tab" id="t-audit" aria-selected="true">Check an answer</button><button role="tab" id="t-cmp" aria-selected="false">Compare two answers</button></div>
+
+<div id="p-audit" style="display:grid;gap:var(--s4)">
+<section class="card">
+ <h2><span class="step">1</span>The AI's answer</h2>
+ <textarea id="ans" style="min-height:180px;font-family:var(--f-body)" placeholder="Paste the answer you want to check…"></textarea>
+ <div class="row" style="margin-top:var(--s2)"><span class="stat">Words <b id="a-words">0</b></span><span class="stat">≈ <b id="a-tok">0</b> tokens</span><span class="stat">Filler <b id="a-fill">0%</b></span><span class="grow"></span><button class="danger" id="a-clear">Clear</button></div>
+</section>
+<section class="card">
+ <h2><span class="step">2</span>What to look at</h2>
+ <div class="legend" id="legend"></div>
+ <div class="view" id="hl" style="margin-top:var(--s3)" aria-live="polite"></div>
+ <p class="muted">These are pattern matches, not fact checks. A red mark means "check this", not "this is wrong".</p>
+</section>
+<section class="card hero">
+ <h2><span class="step">3</span>Follow-up prompt</h2>
+ <div class="row"><label class="chk"><input type="radio" name="fu" value="verify" checked style="accent-color:var(--ember);width:20px;height:20px">Verify the flagged claims</label><label class="chk"><input type="radio" name="fu" value="tighten" style="accent-color:var(--ember);width:20px;height:20px">Tighten: cut filler and vague hedges</label><label class="chk"><input type="radio" name="fu" value="both" style="accent-color:var(--ember);width:20px;height:20px">Both</label></div>
+ <textarea id="fu" readonly style="min-height:200px;margin-top:var(--s2)"></textarea>
+ <div class="row" style="margin-top:var(--s3)"><span class="stat">≈ <b id="fu-tok">0</b> tokens</span><span class="muted grow">Send this in the same chat, right after the answer.</span><button class="primary" id="fu-copy">Copy follow-up</button></div>
+</section>
+</div>
+
+<div id="p-cmp" hidden style="display:grid;gap:var(--s4)">
+<section class="card">
+ <h2><span class="step">1</span>Two answers</h2>
+ <div class="two">
+  <div><label for="c-a">Answer A (older, or model 1)</label><textarea id="c-a" style="min-height:200px;font-family:var(--f-body)"></textarea><p class="muted" id="c-as"></p></div>
+  <div><label for="c-b">Answer B (newer, or model 2)</label><textarea id="c-b" style="min-height:200px;font-family:var(--f-body)"></textarea><p class="muted" id="c-bs"></p></div>
+ </div>
+ <div class="row"><label class="chk"><input type="checkbox" id="c-ws" checked>Ignore whitespace and line-break changes</label><span class="grow"></span><button id="c-swap">Swap A and B</button><button class="danger" id="c-clear">Clear</button></div>
+</section>
+<section class="card hero">
+ <h2><span class="step">2</span>Differences</h2>
+ <div class="row"><span class="stat">Same <b id="c-same">0%</b></span><span class="stat">Added <b id="c-add">0</b> words</span><span class="stat">Removed <b id="c-del">0</b> words</span><span class="muted grow"><ins>added in B</ins> · <del>only in A</del></span><button id="c-copy">Copy B</button></div>
+ <div class="view" id="c-out" style="margin-top:var(--s3)"></div>
+</section>
+</div>
+</main>
+<script>
+const KEY='answer-check.state';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CATS=[
+ {id:'verify',label:'Check this',tip:'Specific facts, numbers, sources and quotes: the places a wrong answer usually hides',rx:[
+  /\b(?:studies|research|data|surveys?|experts?|scientists|reports?)\s+(?:show|shows|suggest|suggests|found|find|indicate|indicates|say|says|confirm|confirms|have shown)\b/gi,
+  /\baccording to\b[^.,;\n]{0,60}/gi,
+  /(?:[$€£]\s?\d[\d,.]*(?:\s?(?:k|m|bn|million|billion|thousand))?|\b\d[\d,.]*\s?(?:%|percent\b|x\b|times\b|million\b|billion\b|thousand\b|ms\b|GB\b|MB\b|km\b|kg\b|mg\b|years?\b|people\b|users\b))/gi,
+  /\b(?:in|since|by|from)\s+(?:1[89]|20)\d{2}\b/g,
+  /\b(?:v|version\s?)\d+(?:\.\d+)+\b/gi,
+  /https?:\/\/[^\s)>\]]+/g,
+  /\((?:[A-Z][A-Za-z-]+(?: et al\.?)?(?: (?:&|and) [A-Z][A-Za-z-]+)?),? (?:19|20)\d{2}[a-z]?\)/g,
+  /\[\d+(?:[,–-]\s?\d+)*\]/g,
+  /[“"][^”"\n]{12,200}[”"]/g]},
+ {id:'absolute',label:'Overconfident',tip:'Absolute words that are rarely true without exceptions',rx:[/\b(?:always|never|guaranteed?|guarantees|certainly|definitely|undoubtedly|without (?:a )?doubt|100% (?:sure|certain|safe)|proven|impossible|everyone|no one|nobody|all experts|the only way|the best way)\b/gi]},
+ {id:'hedge',label:'Hedge',tip:'Vague qualifiers. Fine when honest, but too many hide a real answer',rx:[/\b(?:might|may|could (?:potentially|possibly)?|possibly|perhaps|potentially|arguably|generally|typically|usually|often|in some cases|it depends|it seems|it appears|to some extent|somewhat|relatively|fairly|I think|I believe|likely|unlikely|tends? to)\b/gi]},
+ {id:'filler',label:'Filler',tip:'Words that cost tokens and say nothing',rx:[
+  /^(?:Great|Good|Excellent|Fantastic) question[!.]?\s*/gim,/^(?:Certainly|Absolutely|Of course|Sure)[!,.]\s*/gim,/^(?:Here(?:'s| is) (?:a|an|the) [^.:\n]{0,50}[:.])\s*/gim,
+  /\b(?:It(?:'s| is) (?:important|worth|crucial|essential) to (?:note|remember|mention|consider) that|It should be noted that|Keep in mind that|Needless to say|In today's (?:fast-paced|digital|modern) [a-z]+|At the end of the day|When it comes to|In order to|plays a (?:crucial|vital|key|pivotal) role|a testament to|delve into|navigat(?:e|ing) the complexities of|rich tapestry)\b,?/gi,
+  /^(?:In (?:conclusion|summary)|Overall|To sum up|Ultimately),\s*/gim,
+  /(?:I hope (?:this|that) helps[^.\n]*[.!]?|(?:Let|Feel free to let) me know if you (?:have|need|want)[^.\n]*[.!]?|Feel free to (?:ask|reach out)[^.\n]*[.!]?|Happy to help[^.\n]*[.!]?)/gi,
+  /\bAs an AI(?: language model)?,?\b/gi]}];
+let shown=Object.fromEntries(CATS.map(c=>[c.id,true]));
+function findAll(t){const hits=[];CATS.forEach((c,ci)=>c.rx.forEach(r=>{r.lastIndex=0;for(const m of t.matchAll(r)){const s=m[0].replace(/\s+$/,'');if(s.trim())hits.push({s:m.index,e:m.index+s.length,cat:c.id,ci,text:s})}}));
+ hits.sort((a,b)=>a.s-b.s||a.ci-b.ci||b.e-a.e);const out=[];let end=-1;for(const h of hits){if(h.s>=end){out.push(h);end=h.e}}return out}
+function sentenceAt(t,i){let s=i,e=i;while(s>0&&!/[.!?\n]/.test(t[s-1]))s--;while(e<t.length&&!/[.!?\n]/.test(t[e]))e++;return t.slice(s,Math.min(t.length,e+1)).trim()}
+function audit(){const t=$('#ans').value;const hits=findAll(t);
+ const words=(t.match(/\S+/g)||[]).length;$('#a-words').textContent=words;$('#a-tok').textContent=estTok(t);
+ const fillW=hits.filter(h=>h.cat==='filler').reduce((n,h)=>n+(h.text.match(/\S+/g)||[]).length,0);$('#a-fill').textContent=words?Math.round(fillW/words*100)+'%':'0%';
+ const cnt={};hits.forEach(h=>cnt[h.cat]=(cnt[h.cat]||0)+1);
+ $('#legend').innerHTML='';CATS.forEach(c=>{const b=document.createElement('button');b.className='stat';b.style.minHeight='34px';b.title=c.tip+'. Click to show or hide.';b.setAttribute('aria-pressed',shown[c.id]);b.innerHTML='<mark class="'+c.id+'">'+c.label+'</mark> <b>'+(cnt[c.id]||0)+'</b>';b.onclick=()=>{shown[c.id]=!shown[c.id];audit()};$('#legend').appendChild(b)});
+ let html='',p=0;hits.forEach(h=>{html+=esc(t.slice(p,h.s));const inner=esc(t.slice(h.s,h.e));html+=shown[h.cat]?'<mark class="'+h.cat+'" title="'+esc(CATS.find(c=>c.id===h.cat).tip)+'">'+inner+'</mark>':inner;p=h.e});html+=esc(t.slice(p));
+ $('#hl').innerHTML=t.trim()?html:'<span class="muted">Your highlighted answer appears here.</span>';
+ followUp(t,hits);save()}
+function followUp(t,hits){const mode=document.querySelector('input[name=fu]:checked').value;const parts=[];
+ if(!t.trim()){$('#fu').value='';$('#fu-tok').textContent=0;return}
+ if(mode!=='tighten'){const seen=new Set();const claims=[];hits.filter(h=>h.cat==='verify'||h.cat==='absolute').forEach(h=>{const s=sentenceAt(t,h.s);if(!seen.has(s)){seen.add(s);claims.push(s)}});
+  if(claims.length)parts.push('Check these statements from your last answer. For each one, say whether it is accurate, where it comes from (a source I can check, or "from general knowledge"), and how confident you are (high, medium, low). Correct or withdraw any that you cannot support. Do not invent sources.\n\n'+claims.slice(0,15).map((c,i)=>(i+1)+'. "'+c.replace(/\s+/g,' ')+'"').join('\n')+(claims.length>15?'\n(and '+(claims.length-15)+' more similar statements: apply the same check to them)':''));
+  else parts.push('Review your last answer for any factual claims that might be wrong or out of date. List each one with your confidence (high, medium, low) and a source I can check, and correct anything you cannot support. Do not invent sources.')}
+ if(mode!=='verify'){const hedges=hits.filter(h=>h.cat==='hedge').length;parts.push('Rewrite your last answer more tightly: cut greetings, filler and closing offers, and keep every fact'+(hedges>2?'. Replace vague hedges ("might", "generally", "it depends") with the specific condition they depend on, or remove them if there is none':'')+'. Lead with the answer.')}
+ const o=parts.join('\n\nThen:\n');$('#fu').value=o;$('#fu-tok').textContent=estTok(o)}
+// word diff (LCS); falls back to lines for very long texts
+function tokens(t,ws){return ws?(t.match(/\S+/g)||[]):(t.match(/\s+|[^\s]+/g)||[])}
+function diff(a,b){const n=a.length,m=b.length;if(n*m>6e6)return null;const W=m+1,T=new Uint16Array((n+1)*W);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i*W+j]=a[i]===b[j]?T[(i+1)*W+j+1]+1:Math.max(T[(i+1)*W+j],T[i*W+j+1]);
+ const out=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){out.push([0,a[i]]);i++;j++}else if(T[(i+1)*W+j]>=T[i*W+j+1])out.push([-1,a[i++]]);else out.push([1,b[j++]])}
+ while(i<n)out.push([-1,a[i++]]);while(j<m)out.push([1,b[j++]]);return out}
+function compare(){const A=$('#c-a').value,B=$('#c-b').value,ws=$('#c-ws').checked;
+ $('#c-as').textContent=(A.match(/\S+/g)||[]).length+' words · ≈'+estTok(A)+' tokens';$('#c-bs').textContent=(B.match(/\S+/g)||[]).length+' words · ≈'+estTok(B)+' tokens';
+ if(!A.trim()&&!B.trim()){$('#c-out').innerHTML='<span class="muted">Paste two answers to see what changed.</span>';['#c-add','#c-del'].forEach(s=>$(s).textContent=0);$('#c-same').textContent='0%';save();return}
+ let ta=tokens(A,ws),tb=tokens(B,ws),d=diff(ta,tb),note='';
+ if(!d){ta=A.split('\n');tb=B.split('\n');d=diff(ta,tb)||[[-1,A],[1,B]];note='<p class="muted">Long texts: compared line by line.</p>'}
+ const lineMode=!!note;let add=0,del=0,same=0;const sep=ws&&!lineMode?' ':(lineMode?'\n':'');
+ const html=d.map(([k,s])=>{const w=(s.match(/\S+/g)||[]).length;if(k===1)add+=w;else if(k===-1)del+=w;else same+=w;const e=esc(s);return k===1?'<ins>'+e+'</ins>':k===-1?'<del>'+e+'</del>':e}).join(sep);
+ $('#c-out').innerHTML=note+html;$('#c-add').textContent=add;$('#c-del').textContent=del;$('#c-same').textContent=(same+Math.max(add,del))?Math.round(same/(same+Math.max(add,del))*100)+'%':'0%';save()}
+const save=debounce(()=>store.set(KEY,{ans:$('#ans').value,a:$('#c-a').value,b:$('#c-b').value,ws:$('#c-ws').checked,fu:document.querySelector('input[name=fu]:checked').value,tab:$('#p-cmp').hidden?'audit':'cmp'}),400);
+function tab(which){const c=which==='cmp';$('#p-audit').hidden=c;$('#p-cmp').hidden=!c;$('#t-audit').setAttribute('aria-selected',!c);$('#t-cmp').setAttribute('aria-selected',c);if(c)compare();save()}
+$('#t-audit').onclick=()=>tab('audit');$('#t-cmp').onclick=()=>tab('cmp');
+const auditD=debounce(audit,200),cmpD=debounce(compare,250);
+$('#ans').oninput=auditD;$$('input[name=fu]').forEach(r=>r.onchange=audit);
+$('#fu-copy').onclick=()=>copyText($('#fu').value);$('#a-clear').onclick=()=>{$('#ans').value='';audit()};
+$('#c-a').oninput=$('#c-b').oninput=cmpD;$('#c-ws').onchange=compare;
+$('#c-swap').onclick=()=>{const x=$('#c-a').value;$('#c-a').value=$('#c-b').value;$('#c-b').value=x;compare()};
+$('#c-clear').onclick=()=>{$('#c-a').value='';$('#c-b').value='';compare()};$('#c-copy').onclick=()=>copyText($('#c-b').value);
+const st=store.get(KEY,null);if(st){$('#ans').value=st.ans||'';$('#c-a').value=st.a||'';$('#c-b').value=st.b||'';if(typeof st.ws==='boolean')$('#c-ws').checked=st.ws;const r=document.querySelector('input[name=fu][value="'+(st.fu||'verify')+'"]');if(r)r.checked=true}
+audit();tab(st&&st.tab==='cmp'?'cmp':'audit');
+window.TB_RECEIVE=t=>{if(!$('#p-cmp').hidden){if(!$('#c-a').value.trim())$('#c-a').value=t;else $('#c-b').value=t;compare();}else{$('#ans').value=t;audit();}};
+</script>
+</body></html>

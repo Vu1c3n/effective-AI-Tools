@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Prompt Forge</title>
+<meta name="claude:search" content="Prompt Forge is an offline prompt optimizer. Paste a rough prompt and it rewrites it with proven prompt-engineering techniques using plain rules in the browser, with no AI calls. It shows a cleaned, structured prompt, a quality check, and a token estimate. Similar to a prompt improver or prompt builder.">
+<style>
+:root{
+ color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);
+ --bg-2:light-dark(#e8dfd0,#141920);
+ --surface:light-dark(#fffdf9,#1a1f26);
+ --surface-2:light-dark(#f6f0e6,#222831);
+ --field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);
+ --mute:light-dark(#5a554d,#aaa498);
+ --line:light-dark(#e0d7c9,#2b323d);
+ --line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);
+ --iron-deep:light-dark(#25324c,#2b3b5a);
+ --iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);
+ --ember-ink:light-dark(#ffffff,#1c0d03);
+ --ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);
+ --warn:light-dark(#94470a,#f5b45c);
+ --err:light-dark(#b42318,#ff9a90);
+ --err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+ --r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));
+ --sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;
+ --t-l:clamp(1.06rem,1rem + .3vw,1.22rem);
+ --t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);
+ --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:
+  radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),
+  radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),
+  linear-gradient(180deg,var(--bg),var(--bg-2));
+ background-attachment:fixed}
+.skip{position:absolute;left:var(--s4);top:-60px;z-index:20;background:var(--iron-deep);color:#fff;padding:10px 14px;border-radius:var(--r1);text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+a{color:var(--ember);text-underline-offset:3px}
+b,strong{font-weight:650}
+
+/* header */
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:#ff8b42;
+ background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.top .sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:62ch}
+.top-r{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700;letter-spacing:.01em}
+.jumpbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--iron-deep);color:#fff;text-decoration:none;font-weight:600;font-size:var(--t-s);box-shadow:var(--sh1);transition:transform .12s var(--ease),filter .15s}
+.jumpbtn:hover{filter:brightness(1.12)}
+.jumpbtn:active{transform:translateY(1px)}
+
+/* layout: input, output, options on phones; output sticks on the right on desktop */
+.layout{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);grid-template-areas:"input" "side" "rest"}
+.p-input{grid-area:input;min-width:0}
+.side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:var(--s4)}
+.rest{grid-area:rest;min-width:0;display:flex;flex-direction:column;gap:var(--s4)}
+@media(min-width:980px){
+ .layout{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"input side" "rest side";gap:var(--s5);align-items:start}
+ .side{position:sticky;top:var(--s4);max-height:calc(100vh - 2*var(--s4));overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px;margin:-2px;border-radius:var(--r3)}
+ .rest{gap:var(--s5)}
+}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px)}
+.panel.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+.panel-h{display:flex;align-items:center;gap:var(--s2) var(--s3);justify-content:space-between;flex-wrap:wrap;margin:0 0 var(--s3)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0;color:var(--iron);letter-spacing:-.005em;display:flex;align-items:center;gap:10px}
+h2 small{font:400 var(--t-s)/1.3 var(--f-body);color:var(--mute)}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+.ghost-step{background:var(--surface-2);color:var(--iron);border:1px solid var(--line-2)}
+.divider{height:1px;background:var(--line);margin:var(--s5) 0 var(--s4)}
+.note{font-size:var(--t-s);color:var(--mute);margin:var(--s2) 0 0}
+.note b{color:var(--ink)}
+.hint{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;font-size:var(--t-s);color:var(--mute);margin:0 0 var(--s3)}
+
+/* fields */
+label.lbl,legend.lbl,p.lbl{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1);padding:0}
+textarea,select,input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s,background-color .15s}
+select{min-height:46px;cursor:pointer}
+textarea{resize:vertical;min-height:96px;line-height:1.5;display:block}
+:is(textarea,select,input[type=text],input[type=password]):hover{border-color:color-mix(in oklab,var(--iron) 55%,var(--line-2))}
+:is(textarea,select,input[type=text],input[type=password]):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+:is(textarea,select,input):disabled{opacity:.55;cursor:not-allowed}
+::placeholder{color:var(--mute);opacity:1}
+#raw{min-height:150px;font-size:17px}
+.mono{font:14px/1.55 var(--f-mono)}
+.row{display:flex;gap:var(--s2) var(--s3);flex-wrap:wrap}
+.row>*{flex:1 1 160px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 var(--s3)}
+
+/* checkboxes and switches */
+input[type=checkbox],input[type=radio]{accent-color:var(--ember)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:var(--t-s);line-height:1.4;padding:8px 0;cursor:pointer;min-width:0}
+.chk input{flex:none;width:20px;height:20px;margin:0;cursor:pointer}
+.chk.big{font-size:var(--t-m);padding:var(--s2) 0}
+input.sw{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:999px;background:color-mix(in oklab,var(--line-2) 60%,var(--surface-2));border:1px solid var(--line-2);position:relative;cursor:pointer;transition:background-color .2s var(--ease),border-color .2s}
+input.sw::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:transform .2s var(--ease)}
+input.sw:checked{background:var(--ember);border-color:var(--ember)}
+input.sw:checked::before{transform:translateX(18px)}
+input.sw:focus-visible{outline:none;box-shadow:var(--ring)}
+.muted{color:var(--mute)}
+
+/* segmented strength */
+.seg{border:0;margin:0;padding:0;min-width:0}
+.seg-o{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r2)}
+.seg-o label{position:relative;cursor:pointer}
+.seg-o input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg-o span{display:block;text-align:center;padding:9px 6px;border-radius:9px;font-weight:600;font-size:var(--t-s);color:var(--mute);transition:background-color .15s,color .15s,box-shadow .15s}
+.seg-o label:hover span{color:var(--ink)}
+.seg-o input:checked+span{background:var(--surface);color:var(--ember);box-shadow:var(--sh1),inset 0 0 0 1px color-mix(in oklab,var(--ember) 35%,transparent)}
+.seg-o input:focus-visible+span{box-shadow:var(--ring)}
+
+/* buttons */
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s,box-shadow .15s,color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button:disabled,button:disabled:hover{opacity:.5;cursor:not-allowed;transform:none;background:var(--surface-2);border-color:var(--line-2)}
+button.main{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.main:hover{background:color-mix(in oklab,var(--ember) 86%,#000);border-color:color-mix(in oklab,var(--ember) 86%,#000)}
+button.main:disabled,button.main:disabled:hover{background:var(--ember);border-color:var(--ember);box-shadow:none}
+button.done{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#062012);animation:pop .35s var(--ease)}
+button.bad{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.link{min-height:32px;padding:4px 8px;background:none;border:0;color:var(--ember);text-decoration:underline;text-underline-offset:3px}
+button.link:hover{background:var(--ember-soft)}
+button[aria-busy=true]{position:relative;color:transparent!important;pointer-events:none}
+button[aria-busy=true]::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--ember);border-right-color:transparent;animation:spin .7s linear infinite}
+button.main[aria-busy=true]::after{border-color:var(--ember-ink);border-right-color:transparent}
+.actions{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.actions>button{flex:1 1 150px}
+.presets{display:flex;gap:var(--s2);flex-wrap:wrap}
+.presets button{min-height:44px;border-radius:999px;padding:8px 14px;font-size:var(--t-s);flex:0 1 auto}
+kbd{font:600 .72rem/1 var(--f-mono);padding:3px 5px;border-radius:5px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--mute)}
+button.main kbd{background:rgb(255 255 255/.16);border-color:rgb(255 255 255/.35);color:inherit}
+
+/* disclosures: small ones inside the input panel, big ones in Fine-tune */
+details.acc{border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);transition:border-color .2s,box-shadow .2s}
+details.acc.sub{background:var(--surface-2);margin-top:var(--s2)}
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:var(--s3);padding:10px 14px;min-height:56px;cursor:pointer;border-radius:var(--r2);transition:background-color .15s}
+details.acc.sub>summary{min-height:48px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s var(--ease)}
+details.acc[open]>summary::after{transform:rotate(-135deg);margin:4px 4px 0}
+details.acc>summary:hover{background:color-mix(in oklab,var(--iron) 6%,transparent)}
+details.acc>summary:focus-visible{outline:none;box-shadow:var(--ring)}
+details.acc[open]{border-color:color-mix(in oklab,var(--iron) 30%,var(--line));box-shadow:var(--sh1)}
+details.acc.hot{border-color:var(--ember)}
+.acc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.acc-t b{font-size:var(--t-m);color:var(--ink)}
+.acc-t small{font-size:var(--t-xs);color:var(--mute);line-height:1.35}
+.acc-i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--iron-soft);font-size:17px}
+.acc-b{padding:0 14px 16px;animation:drop .22s var(--ease)}
+.acc-b>:first-child{margin-top:0}
+.chip{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-xs);font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--mute);border:1px solid var(--line)}
+.chip:empty{display:none}
+.chip.on{background:var(--ember-soft);color:var(--ember);border-color:color-mix(in oklab,var(--ember) 35%,transparent)}
+.chip.new{animation:pulse 1.6s var(--ease) 2}
+.opt-h{display:flex;flex-direction:column;gap:2px;margin:0 0 var(--s3)}
+.acc-list{display:flex;flex-direction:column;gap:var(--s2)}
+.grp{margin:var(--s5) 0 var(--s1);padding-top:var(--s3);border-top:1px solid var(--line);font:700 var(--t-xs)/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--iron)}
+#iq>div:first-child .grp,#hq>div:first-child .grp{margin-top:var(--s3);padding-top:0;border-top:0}
+
+/* output */
+#out,#aiout{min-height:clamp(200px,34vh,460px);font:14px/1.55 var(--f-mono);background:color-mix(in oklab,var(--iron-soft) 45%,var(--field))}
+#out:placeholder-shown,#aiout:placeholder-shown{border-style:dashed}
+.flash{animation:flash .7s var(--ease)}
+.stats{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:var(--t-s);color:var(--mute)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stats .arw{color:var(--ember);font-weight:700}
+.applied{font-size:var(--t-xs);color:var(--mute);margin:var(--s2) 0 0;line-height:1.45}
+.applied:empty{display:none}
+.meter{margin:0 0 var(--s3)}
+.meter-h{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--t-s);margin-bottom:5px}
+.meter-h b{font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 60%,var(--ember)));border-radius:99px;transition:width .45s var(--ease)}
+.meter.after .bar>i{background:linear-gradient(90deg,color-mix(in oklab,var(--ember) 75%,#000),var(--ember))}
+.empty{margin:0;padding:var(--s4);border:1px dashed var(--line-2);border-radius:var(--r2);color:var(--mute);font-size:var(--t-s);text-align:center;background:color-mix(in oklab,var(--surface-2) 60%,transparent)}
+.miss{font-size:var(--t-s);color:var(--mute);margin:0 0 var(--s2)}
+.findings{list-style:none;margin:var(--s2) 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.findings li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:var(--r1);background:var(--surface-2);border-left:3px solid var(--line-2);font-size:var(--t-s);line-height:1.45;overflow-wrap:anywhere}
+.findings li.warn{border-left-color:var(--warn)}
+.findings li.info{border-left-color:var(--iron)}
+.findings li.ok{border-left-color:var(--ok)}
+.findings .ic{flex:none}
+
+/* sliders and technique lists */
+.sl{margin:var(--s3) 0}
+.slh{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--t-s)}
+.slh .val{font-size:var(--t-xs);font-weight:700;color:var(--mute);padding:2px 8px;border-radius:99px;background:var(--surface-2)}
+.slh .val.moved{color:var(--ember);background:var(--ember-soft)}
+.slr{display:flex;gap:10px;align-items:center}
+.slr input{flex:1;min-width:0;accent-color:var(--ember);min-height:32px;cursor:pointer}
+.slr small{flex:none;width:86px;color:var(--mute);font-size:var(--t-xs);line-height:1.2}
+.slr small:last-child{text-align:right}
+.techs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 var(--s4)}
+.tech{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:var(--t-s);min-width:0}
+.tech input{margin:2px 0 0;width:20px;height:20px;flex:none;cursor:pointer}
+.tech small{display:block;color:var(--mute);line-height:1.35;font-size:var(--t-xs);margin-top:2px}
+.tech:hover b{color:var(--ember)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:0 var(--s3)}
+.callout{margin:var(--s2) 0 var(--s3);padding:10px 12px;border-radius:var(--r1);background:var(--ember-soft);color:var(--ink);font-size:var(--t-s);border:1px solid color-mix(in oklab,var(--ember) 25%,transparent)}
+.callout:empty{display:none}
+.status{font-size:var(--t-s);color:var(--mute);margin:var(--s2) 0 0;min-height:1.4em}
+.status.err,.err{color:var(--err);font-size:var(--t-s);margin:var(--s2) 0 0;padding:8px 12px;border-radius:var(--r1);background:var(--err-soft);border:1px solid color-mix(in oklab,var(--err) 35%,transparent)}
+.gsel{display:flex;gap:var(--s2);align-items:flex-end}
+.gsel>div{flex:1;min-width:0}
+.gsel>button{flex:none}
+.status.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:50%;border:2px solid var(--ember);border-right-color:transparent;animation:spin .7s linear infinite}
+.foot{font-size:var(--t-s);color:var(--mute)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:var(--s5);z-index:30;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,460px);padding:11px 16px;border-radius:var(--r2);background:var(--iron-deep);color:#fff;font-size:var(--t-s);font-weight:600;box-shadow:var(--sh2);transition:opacity .2s var(--ease),transform .25s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--err);color:#fff}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:var(--s3)}
+.toast button{min-height:36px;padding:6px 12px;background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.4);color:#fff}
+.toast button:hover{background:rgb(255 255 255/.26);border-color:#fff}
+
+@keyframes drop{from{opacity:0;transform:translateY(-4px)}}
+@keyframes pop{40%{transform:scale(1.04)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--ember) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in oklab,var(--ember) 25%,transparent)}}
+@media (max-width:560px){
+ .top{padding-top:var(--s4)}
+ .mark{width:42px;height:42px;font-size:21px}
+ .slr small{width:64px}
+ .chip{max-width:40%}
+}
+/* v1.7: active-settings strip, clustered groups, phone action bar */
+.ft-sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--s3)}
+.ft-sum button{min-height:36px;padding:5px 12px;border-radius:999px;font-size:var(--t-xs);font-weight:700;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent)}
+.ft-sum button:hover{background:color-mix(in oklab,var(--ember) 18%,var(--surface));border-color:var(--ember)}
+.ft-sum .none{font-size:var(--t-s);color:var(--mute);padding:6px 0}
+.cl-h{margin:var(--s3) 0 0;font:700 var(--t-xs)/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--iron)}
+.cl-h:first-child{margin-top:0}
+.mbar{display:none}
+@media(max-width:979px){
+ .mbar{position:fixed;z-index:25;left:0;right:0;bottom:0;display:flex;gap:var(--s2);padding:10px var(--s3) calc(10px + env(safe-area-inset-bottom));background:color-mix(in oklab,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -12px 30px -22px rgb(0 0 0/.55);transition:transform .25s var(--ease)}
+ .mbar>button{flex:1 1 0;white-space:nowrap;padding-inline:10px}
+ .mbar.away{transform:translateY(115%)}
+ body{padding-bottom:84px}
+ .toast{bottom:96px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#raw">Skip to the prompt box</a>
+<header class="top">
+<div class="brand">
+<span class="mark" aria-hidden="true">⚒</span>
+<div><h1>Prompt Forge</h1><p class="sub">Paste a rough prompt. It gets cleaned, structured and hardened with research-backed techniques, using plain rules. Nothing is sent anywhere.</p></div>
+</div>
+<div class="top-r"><span class="pill">Runs in your browser · 0 AI tokens</span></div>
+</header>
+
+<main class="layout">
+
+<section class="panel p-input" aria-labelledby="h-in">
+<div class="panel-h"><h2 id="h-in"><span class="step">1</span>Your rough prompt</h2></div>
+<label class="lbl" for="raw" style="margin-top:0">Write it the way you would say it</label>
+<textarea id="raw" rows="6" placeholder="e.g. hey can you help me write something about how video essays are made, make it good but not too long. thanks!"></textarea>
+<div class="grid2">
+<div><label class="lbl" for="ai">Target AI</label>
+<select id="ai"><option value="claude">Claude (XML tags)</option><option value="md">ChatGPT / Gemini / other (headings)</option></select></div>
+<div><label class="lbl" for="type">Task type <span id="detected" style="font-weight:400"></span></label>
+<select id="type"><option value="auto">Auto-detect</option><option value="writing">Writing</option><option value="study">Schoolwork</option><option value="code">Code</option><option value="research">Research / explain</option><option value="ideas">Ideas / brainstorm</option><option value="plan">Plan / steps</option><option value="general">General</option></select></div>
+</div>
+<fieldset class="seg">
+<legend class="lbl">Strength</legend>
+<div class="seg-o" role="radiogroup" aria-label="Strength">
+<label><input type="radio" name="lvl" id="lvl0" value="0"><span>Quick</span></label>
+<label><input type="radio" name="lvl" id="lvl1" value="1" checked><span>Standard</span></label>
+<label><input type="radio" name="lvl" id="lvl2" value="2"><span>Thorough</span></label>
+</div>
+</fieldset>
+<details class="acc sub" id="mbox">
+<summary><span class="acc-t"><b>Add material to work from</b><small>Notes, essay, code or article the AI should use</small></span><span class="chip" id="c_m"></span></summary>
+<div class="acc-b">
+<label class="lbl" for="mat">Material</label>
+<textarea id="mat" rows="5" placeholder="Paste text the AI should use. It is placed at the top of the prompt, with your task at the end, which tends to work better."></textarea>
+</div>
+</details>
+<details class="acc sub" id="obox">
+<summary><span class="acc-t"><b>Revamp an existing project or output</b><small>For when you send the old work along with this prompt</small></span><span class="chip" id="c_o"></span></summary>
+<div class="acc-b">
+<label class="chk big"><input type="checkbox" class="sw" id="oldon"> <span><b>Revamp something I already have</b></span></label>
+<div class="grid2">
+<div><label class="lbl" for="oldhow">How will the AI get the old work?</label>
+<select id="oldhow"><option value="attach">I will attach it to the AI with this prompt (recommended)</option><option value="paste">Paste it here and put it inside the prompt</option></select></div>
+<div><label class="lbl" for="oldmode">What should happen to it?</label>
+<select id="oldmode"><option value="revamp">Revamp: meet my brief, keep what works</option><option value="restyle">Restyle only: same logic and content</option><option value="fix">Fix problems only</option><option value="rebuild">Rebuild from scratch, using it as a reference</option></select></div>
+</div>
+<label class="lbl" for="oldwhat">What is the old work? (names and type, helps the AI find it)</label>
+<input type="text" id="oldwhat" placeholder="e.g. index.html loan calculator, Roblox project folder, essay.docx">
+<label class="lbl" for="oldissues">What is wrong with it? (optional)</label>
+<input type="text" id="oldissues" placeholder="e.g. looks generic, buttons do nothing, too long">
+<div id="oldpaste" hidden>
+<label class="lbl" for="old">Old output to put inside the prompt</label>
+<textarea id="old" rows="6" placeholder="Paste the earlier result here."></textarea>
+</div>
+</div>
+</details>
+<div class="actions"><button id="example" type="button">Try an example</button><button id="clear" type="button">Clear all</button></div>
+</section>
+
+<div class="side">
+<section class="panel hero" id="outpanel" aria-labelledby="h-out">
+<div class="panel-h"><h2 id="h-out"><span class="step">2</span>Optimized prompt</h2>
+<div class="stats" aria-label="Token estimate"><span>Before <b id="tb">0</b></span><span class="arw" aria-hidden="true">→</span><span>After <b id="ta">0</b> tokens</span></div></div>
+<textarea id="out" readonly aria-label="Optimized prompt" placeholder="Your optimized prompt appears here as you type."></textarea>
+<div class="actions"><button id="copy" class="main" type="button" aria-keyshortcuts="Alt+Shift+C" title="Copy (Alt+Shift+C)">Copy prompt</button></div>
+<p class="applied" id="applied"></p>
+<p class="note">Token counts are rough (about 4 characters each). The added structure costs a little input, but one clear prompt usually replaces several follow-up rounds, and each round re-reads the whole chat.</p>
+</section>
+<section class="panel" id="checkpanel" aria-labelledby="h-chk">
+<div class="panel-h"><h2 id="h-chk"><span class="step">3</span>Prompt check</h2></div>
+<div id="completeness"></div>
+<ul id="findings" class="findings" aria-live="polite"></ul>
+</section>
+</div>
+
+<div class="rest">
+<section class="panel" aria-labelledby="h-opt">
+<div class="opt-h"><h2 id="h-opt"><span class="step ghost-step">4</span>Fine-tune <small>optional</small></h2>
+<p class="note" style="margin:0">Each group changes the prompt only when you use it. Details raises the score most.</p></div>
+<div class="ft-sum" id="ftsum" aria-label="Active settings" aria-live="polite"></div>
+<p class="hint" id="hoff" hidden>HTML design questions are switched off. <button type="button" class="link" id="hshow">Show them</button></p>
+<div class="acc-list">
+<p class="cl-h" id="cl1">Shape the result</p>
+<details class="acc" id="dbox">
+<summary><span class="acc-i" aria-hidden="true">🎯</span><span class="acc-t"><b>Details</b><small>Goal, audience, tone, length, format, rules, example</small></span><span class="chip" id="c_d"></span></summary>
+<div class="acc-b">
+<label class="lbl" for="goal">Goal: what is this for?</label>
+<input type="text" id="goal" placeholder="e.g. a 5-minute class presentation">
+<div class="grid2">
+<div><label class="lbl" for="audience">Audience</label><input type="text" id="audience" placeholder="e.g. college classmates"></div>
+<div><label class="lbl" for="tone">Tone</label><input type="text" id="tone" placeholder="e.g. plain, conversational"></div>
+<div><label class="lbl" for="length">Length</label><input type="text" id="length" placeholder="e.g. 400 words"></div>
+<div><label class="lbl" for="format">Output format</label>
+<select id="format"><option value="auto">Auto (by task type)</option><option value="prose">Plain prose</option><option value="bullets">Bullet list</option><option value="steps">Numbered steps</option><option value="table">Table</option><option value="code">Code only</option><option value="outline">Outline</option><option value="answerfirst">Short answer, then details</option><option value="json">JSON</option></select></div>
+</div>
+<label class="lbl" for="constraints">Rules, one per line (can be written as "don't", they get flipped)</label>
+<textarea id="constraints" rows="3" placeholder="No em-dashes&#10;Don't use jargon"></textarea>
+<label class="lbl" for="ex">One example of the output you want (optional, very effective)</label>
+<textarea id="ex" rows="3" placeholder="Paste a short sample of the style or format you want matched."></textarea>
+</div>
+</details>
+
+<details class="acc" id="ibox">
+<summary><span class="acc-i" aria-hidden="true">🧭</span><span class="acc-t"><b>Questions about your intent</b><small>All optional, answer only what helps</small></span><span class="chip" id="c_i"></span></summary>
+<div class="acc-b"><div id="iq"></div></div>
+</details>
+
+<details class="acc" id="qbox">
+<summary><span class="acc-i" aria-hidden="true">🏅</span><span class="acc-t"><b>Quality bar</b><small>For games, assets and code: makes "good" checkable</small></span><span class="chip" id="c_q"></span></summary>
+<div class="acc-b">
+<label class="lbl" for="q_ref">What makes your reference example good? List its traits.</label>
+<textarea id="q_ref" rows="3" placeholder="e.g. clean silhouettes, 3-color palette, readable at 64px, chunky outlines, no gradients"></textarea>
+<label class="lbl" for="q_done">Done means...</label>
+<input type="text" id="q_done" placeholder="e.g. playable start to finish with no console errors">
+<p class="lbl">Quality checks (each becomes a pass or fail item)</p>
+<div id="qchecks" class="techs"></div>
+<label class="chk"><input type="checkbox" id="qremember"> Remember my quality bar on this device</label>
+</div>
+</details>
+
+<details class="acc" id="hbox" hidden>
+<summary><span class="acc-i" aria-hidden="true">🎨</span><span class="acc-t"><b>HTML design</b><small>Layout, look and features, so it skips the generic default</small></span><span class="chip on" id="c_h"></span></summary>
+<div class="acc-b">
+<p class="callout"><b id="hbadge"></b> <span id="hhelp">Your choices go into the prompt as a design brief, which avoids the generic default look.</span></p>
+<label class="lbl" for="h_mode">HTML output</label>
+<select id="h_mode"><option value="auto">Auto-detect</option><option value="yes">Yes, the output is HTML</option><option value="no">No, hide these questions</option></select>
+<p class="lbl">Quick presets (fill several answers at once)</p>
+<div class="presets" id="hpresets"></div>
+<div id="hq"></div>
+<p class="lbl">Features to include</p>
+<div id="hextras" class="checks"></div>
+<label class="chk"><input type="checkbox" id="h_distinct" checked> Give it a distinctive look, not the generic AI default</label>
+<label class="chk"><input type="checkbox" id="h_states" checked> Design every state (hover, focus, loading, empty, error)</label>
+<label class="chk"><input type="checkbox" id="h_a11y" checked> Make it accessible (keyboard, contrast, labels)</label>
+<label class="chk"><input type="checkbox" id="h_remember"> Remember my design choices on this device</label>
+</div>
+</details>
+
+<p class="cl-h" id="cl2">Advanced</p>
+<details class="acc" id="cbox">
+<summary><span class="acc-i" aria-hidden="true">🧰</span><span class="acc-t"><b>Context and Toolbox</b><small>Standing context you reuse, and Toolbox tool rules</small></span><span class="chip" id="c_c"></span></summary>
+<div class="acc-b">
+<label class="chk big"><input type="checkbox" class="sw" id="tbtool"> <span><b>I'm building a tool for Toolbox.</b> Adds the platform rules, installed tools and reserved shortcuts to the prompt. <span id="tbsrc" class="muted"></span></span></label>
+<label class="lbl" for="ctx">Standing context (used every time, e.g. your style or setup)</label>
+<textarea id="ctx" rows="3" placeholder="e.g. I'm a CIST student. Write in a plain, direct voice."></textarea>
+<label class="chk"><input type="checkbox" id="remember"> Remember this on this device</label>
+</div>
+</details>
+
+<details class="acc" id="bbox">
+<summary><span class="acc-i" aria-hidden="true">🎚️</span><span class="acc-t"><b>Behavior sliders</b><small>The AI's hidden dials: creativity, detail, candor and more</small></span><span class="chip" id="c_b"></span></summary>
+<div class="acc-b">
+<p class="note" style="margin-top:0">Middle is the AI's default and adds nothing. Chat apps hide the real settings (temperature, top-p), so these steer the same behaviors with instructions. They are nudges, not guarantees. <b id="btemp"></b></p>
+<p class="lbl">Presets</p>
+<div class="presets" id="bpresets"></div>
+<div id="beh"></div>
+<label class="chk"><input type="checkbox" id="b_remember"> Remember my sliders on this device</label>
+</div>
+</details>
+
+<details class="acc" id="tbox">
+<summary><span class="acc-i" aria-hidden="true">🛠️</span><span class="acc-t"><b>Techniques applied</b><small>Strength sets these, you can change them</small></span><span class="chip" id="c_t"></span></summary>
+<div class="acc-b">
+<p class="callout" id="zhint" hidden>Weird mode is on: the rule techniques (no preamble, assume, allow unsure, ground in material, step by step, self-check, role) are replaced by the zany list below.</p>
+<div id="techs" class="techs"></div>
+<div id="ztechs" class="techs" hidden></div>
+</div>
+</details>
+
+<details class="acc" id="wbox">
+<summary><span class="acc-i" aria-hidden="true">🌀</span><span class="acc-t"><b>Misc: Weird mode</b><small>Zany techniques for fun and new angles</small></span><span class="chip" id="c_w"></span></summary>
+<div class="acc-b">
+<label class="chk big"><input type="checkbox" class="sw" id="w_on"> <span><b>Swap the optimal techniques for zany ones</b></span></label>
+<div id="wopts" hidden>
+<p class="note">Studies find tricks like these give small, inconsistent changes to accuracy, so treat this as a way to get different angles and a different voice. The cleanup, sorting, structure and format steps still apply.</p>
+<div class="sl"><div class="slh"><label for="w_lvl"><b>Zaniness</b></label><span class="val moved" id="wv"></span></div><div class="slr"><small>Mild quirk</small><input type="range" min="0" max="10" step="1" value="4" id="w_lvl" aria-label="Zaniness: mild quirk to full chaos"><small>Full chaos</small></div></div>
+<label class="lbl" for="w_voice">Narrator voice (used from zaniness 9)</label>
+<select id="w_voice"></select>
+<div class="actions"><button type="button" id="w_rand">Surprise me</button><button type="button" id="w_none">Clear zany picks</button></div>
+</div>
+</div>
+</details>
+</div>
+</section>
+
+<footer class="foot">
+<details class="acc">
+<summary><span class="acc-i" aria-hidden="true">📚</span><span class="acc-t"><b>Where these come from</b><small>Sources behind every rule</small></span></summary>
+<div class="acc-b"><p class="note" style="margin-top:0">Anthropic's prompting guides (be explicit, give context and reasons, one example, allow uncertainty, state formats positively, long material first and the question last, quote-first grounding, prompt chaining only when needed), OpenAI's prompt guide (specific length and format, say what to do instead of what not to do), and Anthropic's usage-limit guidance (batch related requests, plan first, reuse context). The HTML questions follow Anthropic's frontend-aesthetics guidance (direct typography, color, motion and backgrounds separately, name an inspiration, call out generic defaults) and common design-system practice (color roles, spacing scale, states, tokens). Rules here are simple pattern matching, so read the result once before sending. It cannot understand your topic the way an AI can.</p></div>
+</details>
+</footer>
+</div>
+
+</main>
+<div class="mbar" id="mbar" aria-label="Quick actions"><button type="button" id="mjump">View · <b id="mtok">0</b> tokens</button><button type="button" class="main" id="mcopy">Copy prompt</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+/*CORE*/
+const VERBS=/^(write|explain|summari[sz]e|list|compare|create|make|build|fix|debug|find|give|generate|draft|rewrite|edit|review|analy[sz]e|outline|translate|convert|suggest|recommend|plan|design|describe|calculate|solve|tell|show|check|improve|brainstorm|explore|research|identify|define|teach|quiz|refactor|implement|add|remove|update|optimi[sz]e|rank|evaluate|critique|proofread|paraphrase|expand|shorten|extract|format|simplify|help|provide|produce|develop|compose|prepare|determine|decide|choose|pick|walk|break|turn|rate|score|test|prove|derive|simulate|name|think|figure|look|search|read|finish|continue|complete|respond|answer|reply|do|what|why|how|which|who|when|where|is|are|does|can|should|could|would|will)\b/i;
+const CONSTR=/^(don'?t|do not|never|avoid|no\b|without|make sure|ensure|keep|must|it (should|must)|at (least|most)|under|max|only|always|stay|limit)\b/i;
+const NEG=[
+[/\b(?:don'?t|do not) (?:be )?(?:verbose|wordy|long[- ]winded)\b/i,'Be concise'],
+[/\bno fluff\b/i,'Be concise and direct'],
+[/\b(?:don'?t|do not|never|avoid) (?:(?:use|using|add|include) )?(?:bullets?|bullet points?|lists?)\b/i,'Write in flowing prose paragraphs'],
+[/\b(?:don'?t|do not|never|avoid) (?:(?:use|using|add|include) )?(?:em[- ]?dash(?:es)?|—)/i,'Use commas, periods or parentheses instead of em-dashes'],
+[/\bno em[- ]?dash(?:es)?\b/i,'Use commas, periods or parentheses instead of em-dashes'],
+[/\b(?:don'?t|do not|never|avoid) (?:(?:use|using|add|include) )?emojis?\b/i,'Use plain text without emoji'],
+[/\bno emojis?\b/i,'Use plain text without emoji'],
+[/\b(?:don'?t|do not|never|avoid) (?:(?:use|using) )?(?:jargon|technical terms)\b/i,'Use plain language'],
+[/\b(?:don'?t|do not|never) (?:make (?:things|stuff) up|hallucinate|invent(?: facts)?|fabricate)\b/i,'State only what you can support, and say when you are unsure'],
+[/\b(?:don'?t|do not|never|avoid) (?:(?:use|using|add|include) )?(?:headings?|headers?)\b/i,'Write without headings'],
+[/\b(?:don'?t|do not) (?:repeat|restate)(?: the question| yourself)?\b/i,'State each point once']
+];
+const ROLE={code:'a senior software engineer who writes clean, working code',writing:'a skilled editor and writer',study:'a patient tutor who writes clearly for students',research:'a careful research analyst',ideas:'a creative director who gives distinct, usable options',plan:'a practical project planner',general:'a clear, accurate expert on the topic'};
+const FORMATS={prose:'Plain prose paragraphs.',bullets:'A short bullet list.',steps:'Numbered steps in order.',table:'A table with clear column headings.',code:'Code only, in a single code block.',outline:'A structured outline.',answerfirst:'Start with the answer in 1-2 sentences, then supporting details.',json:'Valid JSON only.'};
+/*HTML*/
+const HQ=[
+{id:'kind',n:'What kind of page is it?',l:'Page type',o:['Utility or tool','Dashboard or data view','Form or wizard','Landing or marketing page','Game or interactive toy','Document, report or print','Editor or canvas']},
+{id:'layout',n:'Layout',l:'Layout',o:['Single centered column','Sidebar plus main area','Split panes: input left, output right','Tabs','Card grid or bento','Step-by-step wizard','Top toolbar with a large workspace','Chat-style thread']},
+{id:'style',n:'Visual style',l:'Visual style',o:['Minimal and clean','Flat and friendly','Glassmorphism (frosted, translucent)','Neo-brutalist (thick borders, bold color)','Neumorphism (soft raised shapes, low contrast: use with care)','Retro or skeuomorphic','Terminal or hacker','Editorial or magazine','Organic and soft','Pixel art or retro game','Swiss or typographic','Dark pro tool']},
+{id:'theme',n:'Light or dark?',l:'Theme',o:['Follow the system light or dark setting','Light only','Dark only','Light and dark with a toggle button']},
+{id:'density',n:'Density',l:'Density',o:['Compact (power user)','Comfortable','Spacious']},
+{id:'shape',n:'Corner shape',l:'Corner shape',o:['Sharp corners','Slightly rounded','Very rounded or pill-shaped']},
+{id:'type',n:'Typography',l:'Typography',o:['System UI','Humanist sans','Serif or editorial','Monospace','Rounded and friendly','Condensed and bold']},
+{id:'motion',n:'Motion',l:'Motion',o:['None','Subtle (hover and transitions)','Expressive (staggered reveals)']},
+{id:'resp',n:'Screen priority',l:'Screen priority',o:['Desktop first','Mobile first','Equal: works well at any width']},
+{id:'tech',n:'Technology',l:'Technology',o:['Vanilla CSS and JS, no libraries','Tailwind via CDN','Classless CSS via CDN (Pico)']},
+{id:'color',n:'Main color or palette',l:'Palette',t:'e.g. deep teal with one warm orange accent'},
+{id:'ref',n:'A site or app whose look you like, and why',l:'Reference look',t:'e.g. Linear, because it is dark, dense and calm'}
+];
+const HEXTRAS=['Copy button','Download or export','Keyboard shortcuts','Undo and redo','Save to browser storage','Print stylesheet','Drag and drop','Search or filter','Settings panel','Command palette (Ctrl+K)','Toast notifications'];
+const HPRESETS=[
+{n:'Clean utility',v:{kind:0,layout:0,style:0,theme:0,density:1,shape:1,type:0,motion:1}},
+{n:'Dark pro tool',v:{kind:0,layout:1,style:11,theme:2,density:0,shape:1,type:1,motion:1}},
+{n:'Playful game UI',v:{kind:4,style:9,shape:0,type:4,motion:2,density:2}},
+{n:'Neo-brutalist',v:{style:3,shape:0,type:5,theme:1,motion:1}},
+{n:'Editorial',v:{kind:5,layout:0,style:7,type:2,density:2,motion:1}}
+];
+function htmlLikely(raw,mat,tb){
+ if(tb)return 'Building a Toolbox tool';
+ const s=(raw||'');
+ if(/<(html|div|body|style|script|!doctype)\b/i.test(mat||'')||/<(html|div|body)\b/i.test(s))return 'HTML in your text';
+ const m=s.match(/\b(html|webpage|web page|website|web site|landing page|web app|webapp|browser tool|browser game|web game|html game|dashboard|calculator|front[- ]?end|user interface|ui|css|mockup|single[- ]file|overlay|settings page|web tool|html tool|form page)\b/i);
+ return m?('You mentioned "'+m[0]+'"'):'';
+}
+function htmlText(h){
+ const L=[];
+ HQ.forEach(function(q){const v=(h.a&&h.a[q.id])||'';if(v)L.push(q.l+': '+v)});
+ if(h.extras&&h.extras.length)L.push('Include: '+h.extras.join(', '));
+ const vanilla=!h.a||!h.a.tech||/^Vanilla/.test(h.a.tech);
+ L.push('Build: one self-contained HTML file with inline CSS and JS and no build step'+(vanilla?', and no external libraries':'')+'. Define design tokens as CSS custom properties (color roles, spacing scale, radius, shadow). Use grid and flexbox for layout, clamp() for fluid type, and light-dark() with color-scheme for theming.');
+ if(h.distinct)L.push('Identity: give it a distinctive, cohesive look with a purposeful type pairing, one dominant color with a sharp accent, an intentional spacing rhythm, and layered backgrounds in place of flat white. Where a choice above is blank, pick the direction that best suits the purpose and state it in one line.');
+ if(h.states)L.push('States: design hover, focus, active, disabled, loading, empty and error states.');
+ if(h.a11y)L.push('Accessibility: semantic HTML, a label on every input, visible :focus-visible rings, 4.5:1 text contrast, full keyboard use, and prefers-reduced-motion respected.');
+ return L.join('\n');
+}
+/*HEND*/
+/*QI*/
+const QCHECKS=[
+{k:'complete',n:'Complete, no placeholders',t:'Complete and finished: no placeholders, TODOs or stand-in content.'},
+{k:'test',n:'Test and fix before delivering',t:'Run or review the result yourself, find defects, and fix them before replying.'},
+{k:'match',n:'Match my reference closely',t:'Matches the reference traits in style, level of detail and feel.'},
+{k:'consistent',n:'One consistent style',t:'One consistent style, palette and level of detail across every part.'},
+{k:'polish',n:'Polish and game feel',t:'Polished: every action has clear feedback (animation, sound or effect), motion is smooth, and edge cases are handled.'},
+{k:'perf',n:'Runs smoothly',t:'Performs smoothly on modest hardware, with no stutter or memory leaks.'},
+{k:'readable',n:'Clear and readable',t:'Readable at its normal viewing size, with clear hierarchy and contrast.'},
+{k:'report',n:'Report pass or fail at the end',t:'',rule:'End with one line per quality item: pass or fail, and what you fixed.'},
+{k:'staged',n:'Build in stages (approve each)',t:'',staged:true}
+];
+const IQ=[
+{id:'why',n:'What are you ultimately trying to achieve?',ph:'e.g. a portfolio piece, a class project, a game I can ship',to:'goal'},
+{id:'who',n:'Who will see or use the result?',ph:'e.g. players aged 12+, my professor, YouTube viewers',to:'audience'},
+{id:'win',n:'What does a great result look like?',ph:'e.g. feels like a polished indie game, not a prototype',to:'Success looks like'},
+{id:'have',n:'What do you already have or have tried?',ph:'e.g. a working movement script, rough sketches',to:'Starting point'},
+{id:'limits',n:'Hard limits (platform, tools, time, size)?',ph:'e.g. Roblox Studio, free assets only, under 200 lines',to:'rules'},
+{id:'avoid',n:'What should it avoid, or what went wrong last time?',ph:'e.g. generic look, too much text, broken controls',to:'avoid'},
+{id:'like',n:'Something similar you like, and why?',ph:'e.g. Hades UI, because it is bold and readable',to:'Reference I like'},
+{id:'next',n:'What will you do with it next?',ph:'e.g. import into my game, record a video, submit Friday',to:'I will use this for'},
+{id:'eng',n:'Game or asset: engine or platform?',ph:'e.g. Roblox, Unity, web canvas, Blender',to:'Platform or engine'},
+{id:'feel',n:'Game or asset: art style or feel?',ph:'e.g. low-poly, cozy, dark and moody, pixel art 32x32',to:'Art style or feel'},
+{id:'scope',n:'Game or asset: what is in and out of scope?',ph:'e.g. one level, no multiplayer, no saving yet',to:'Scope'},
+{id:'prio',n:'If there is a tradeoff, what wins?',sel:['','Quality','Speed','Short answer','Simplicity'],to:'Priority in any tradeoff'}
+];
+function qActive(q){return !!(q&&(q.ref||q.done||q.checks.length||q.staged))}
+function qualityText(q){
+ const L=[];
+ if(q.ref)L.push('Match these traits of my reference: '+q.ref);
+ if(q.done)L.push('Done means: '+q.done);
+ if(q.checks.length)L.push('Every item must pass before you deliver:\n'+q.checks.map(function(x){return '- '+x}).join('\n'));
+ return L.join('\n');
+}
+(function(){
+ const ho=['kind','ref','style','layout','resp','density','theme','color','type','shape','motion','tech'];
+ HQ.sort(function(a,b){return ho.indexOf(a.id)-ho.indexOf(b.id)});
+ const io=['why','who','win','next','prio','have','like','limits','avoid','eng','feel','scope'];
+ IQ.sort(function(a,b){return io.indexOf(a.id)-io.indexOf(b.id)});
+})();
+const HG={kind:'Big picture',ref:'Big picture',style:'Big picture',layout:'Structure',resp:'Structure',density:'Structure',theme:'Look',color:'Look',type:'Look',shape:'Look',motion:'Behavior and tech',tech:'Behavior and tech'};
+const IG={why:'Big picture',who:'Big picture',win:'Big picture',next:'Big picture',prio:'Big picture',have:'What you have and want',like:'What you have and want',limits:'What you have and want',avoid:'What you have and want',eng:'If it is a game or asset',feel:'If it is a game or asset',scope:'If it is a game or asset'};
+function grp(map,id,last){return map[id]!==last?'<div class="grp">'+map[id]+'</div>':''}
+const BEH=[
+{id:'creative',n:'Creativity',lo:'Conventional',hi:'Inventive',t:['Stay conventional: use the standard, proven approach and avoid novelty.','Lean toward standard, proven choices.','Lean toward fresh ideas where they help.','Be inventive: offer original ideas and unexpected angles, while keeping everything correct.']},
+{id:'detail',n:'Detail',lo:'Terse',hi:'Exhaustive',t:['Be extremely brief: only the essentials.','Keep it short and tight.','Add useful detail and examples.','Be thorough: cover edge cases and the reasoning behind choices.']},
+{id:'formal',n:'Formality',lo:'Casual',hi:'Formal',t:['Write casually, like a friendly person talking.','Keep the tone relaxed.','Keep the tone polished and professional.','Write formally, with precise, professional language.']},
+{id:'blunt',n:'Candor',lo:'Gentle',hi:'Blunt',t:['Be gentle and encouraging in tone, while still stating real problems clearly.','Soften the delivery slightly, but still state real problems.','Be direct about flaws and weak spots.','Be blunt: name every flaw plainly and rank them by severity.']},
+{id:'conf',n:'Confidence',lo:'Cautious',hi:'Decisive',t:['Flag uncertainty openly: mark each claim as certain, likely or unsure.','Note uncertainty where it matters.','Commit to a clear best answer, with brief caveats.','Be decisive: give one clear recommendation and hedge only where it changes the decision.']},
+{id:'risk',n:'Boldness',lo:'Safe',hi:'Bold',t:['Choose the safest, most standard option.','Prefer low-risk choices.','Be willing to try a less common approach and say why.','Be bold: take an ambitious, unconventional approach and note the tradeoff.']},
+{id:'rigor',n:'Rigor',lo:'Quick pass',hi:'Exhaustive check',t:['Do a quick first pass without over-verifying.','Keep checking light.','Double-check key facts, logic and edge cases.','Be rigorous: verify every claim and step, and review edge cases before replying.']},
+{id:'init',n:'Initiative',lo:'Exactly as asked',hi:'Goes further',t:['Do exactly what is asked and add nothing extra.','Stay close to the request.','Mention one or two worthwhile extras at the end without building them.','Take initiative: add the obvious missing pieces and suggest next steps.']},
+{id:'tech',n:'Technicality',lo:'Plain',hi:'Expert',t:['Use plain words and explain any term a beginner might not know.','Keep it accessible.','Use proper technical terms without over-explaining.','Write at expert level: precise terminology, no hand-holding.']},
+{id:'push',n:'Pushback',lo:'Follow my lead',hi:'Challenge me',t:['Follow my approach as given, and mention only a serious problem in one line.','Mostly follow my approach.','Question my assumptions where they look weak.','Actively challenge my approach and propose a better one if you see it.']},
+{id:'play',n:'Playfulness',lo:'Serious',hi:'Playful',t:['Keep it strictly serious.','Keep it mostly serious.','Allow light humor where it fits.','Be playful and witty, as long as the content stays correct.']}
+];
+const BPRESETS=[
+{n:'Precise analyst',v:{creative:2,rigor:9,conf:6,risk:2,init:3,play:2,tech:7}},
+{n:'Creative brainstorm',v:{creative:9,risk:8,detail:6,init:7,play:7,rigor:3}},
+{n:'Blunt reviewer',v:{blunt:9,push:8,detail:6,conf:8,rigor:8}},
+{n:'Fast and short',v:{detail:1,rigor:3,init:2,conf:7}},
+{n:'Careful expert',v:{rigor:9,tech:8,conf:3,detail:8,formal:7}},
+{n:'Reset all',v:{}}
+];
+function behLevel(b,v){v=+v;if(v===5)return '';return b.t[v<=2?0:v<=4?1:v<=7?2:3]}
+function behLines(st){
+ const o=[];if(!st.beh)return o;
+ BEH.forEach(function(b){const v=st.beh[b.id];if(v===undefined||+v===5)return;if(b.id==='detail'&&st.length)return;const t=behLevel(b,v);if(t)o.push(t)});
+ return o;
+}
+function revampOn(st){return !!(st.oldOn&&(st.oldHow!=='paste'||(st.old&&st.old.trim())))}
+function revampText(mode,attached){
+ const w=attached?'the attached project':'the previous output';
+ const m={revamp:'Revamp '+w+' so it fully meets the requirements, quality bar and design brief above. Keep every feature, fact and piece of content that already works.',restyle:'Restyle '+w+' to match the design brief above. Keep its structure, logic, content and behavior unchanged.',fix:'Fix the known problems and any other defect you find in '+w+'. Change nothing else.',rebuild:'Rebuild '+w+' from scratch to meet the requirements above, using it only as a reference for what it should do.'};
+ return m[mode]||m.revamp;
+}
+const ZT=[
+{k:'breath',n:'Deep breath',d:'The famous "take a deep breath" opener. Harmless and cheap.',lvl:1,t:function(){return 'Take a deep breath and work through this step by step.'}},
+{k:'stakes',n:'High stakes',d:'Tells it the work matters a lot to you.',lvl:2,t:function(){return 'This is very important to my career, so give it your very best work.'}},
+{k:'tip',n:'Imaginary tip',d:'Internet folklore. Effects are unproven.',lvl:2,t:function(){return 'Imagine a generous $200 tip rides on the quality of this answer.'}},
+{k:'duck',n:'Rubber duck',d:'Explain the plan to a rubber duck first.',lvl:3,t:function(){return 'First explain your plan in one line to a rubber duck, then do the work.'}},
+{k:'panel',n:'Rival expert panel',d:'Three imaginary experts argue, then merge.',lvl:4,t:function(){return 'Imagine three rival experts (a cautious one, a wild one and a practical one) who each draft a solution. Merge the best parts into one answer and say which expert won each point.'}},
+{k:'worst',n:'Worst version first',d:'Reverse brainstorming: write the worst, then invert it.',lvl:5,t:function(){return 'Quickly sketch the worst possible version, note why it fails, then write the opposite.'}},
+{k:'future',n:'Future-you review',d:'You from ten years later critiques the draft.',lvl:5,t:function(){return 'Picture yourself ten years from now reviewing this answer. Find what you would regret, and fix it before replying.'}},
+{k:'grumpy',n:'Grumpy reviewer',d:'A harsh senior reviewer tears the draft apart.',lvl:6,t:function(){return 'Have a grumpy senior reviewer tear the draft apart, then fix every complaint before replying.'}},
+{k:'oblique',n:'Oblique strategy',d:'A random constraint twists the approach.',lvl:6,t:function(){return 'Draw one random "oblique strategy" style constraint (for example "use only what you have" or "do the opposite") and let it twist your approach. Name the one you drew.'}},
+{k:'alien',n:'Explain to an alien',d:'First-principles explanation, then the practical version.',lvl:7,t:function(){return 'Explain the core idea to a curious alien who has never seen humans, then give the practical version.'}},
+{k:'game',n:'Score yourself like a game',d:'Self-scoring until every score hits 9.',lvl:7,t:function(){return 'Treat it as a game: score your own answer 0 to 10 on correctness, usefulness and style, and keep improving until all three reach 9.'}},
+{k:'persona',n:'Eccentric expert persona',d:'Changes the voice. Studies find personas do not raise accuracy.',lvl:8,t:function(w,type){return 'Answer as '+(ROLE[type]||ROLE.general)+' who is also wonderfully eccentric, with one signature catchphrase used once.'}},
+{k:'mashup',n:'Unrelated-field mashup',d:'Borrow a trick from an unrelated field.',lvl:8,t:function(){return 'Borrow a trick from an unrelated field (for example origami, beekeeping or accounting) to find an unexpected angle, and use it only if it helps.'}},
+{k:'voice',n:'Narrator voice',d:'Commentary in a character voice. Code and facts stay plain.',lvl:9,t:function(w){return 'Narrate your framing and commentary in the voice of '+(w.voice||'an eccentric character you pick and name in one line')+', but keep code, data and facts plain and exact.'}},
+{k:'wild',n:'WILD CARD idea',d:'One deliberately wild idea, then the sensible one.',lvl:10,t:function(){return 'Include one deliberately wild idea, labeled WILD CARD, even if impractical, then give the sensible recommendation.'}}
+];
+const ZVOICES=['a pirate captain','a noir detective','a sports commentator','a wizard','a game show host','Shakespeare','a grumpy cat','a nature documentary narrator'];
+const ZHIDE=['nopre','assume','unsure','quote','think','self','role'];
+function zanyRules(w,type){
+ if(!w||!w.on)return [];
+ const o=[];ZT.forEach(function(z){if(w.sel.indexOf(z.k)>=0)o.push(z.t(w,type))});
+ if(o.length)o.push('Underneath the fun, keep every fact, number and line of code correct and usable.');
+ return o;
+}
+/*BEND*/
+
+function oldWords(t){return (t.trim().match(/\S+/g)||[]).length}
+/*QIEND*/
+/*TBINFO*/
+const DEFAULT_TB={"name":"Toolbox","version":"1.7.0","port":47321,"origin":"http://127.0.0.1:47321","summary":"Toolbox is a Windows desktop app that works like a small browser. Each tool is a plain web page that opens in a tab, next to normal websites.","rules":["A tool is a folder with index.html (self-contained HTML, CSS and vanilla JavaScript, no build step, no Node or Electron APIs) plus an optional tool.json: {\"name\",\"description\",\"icon\" (one emoji),\"order\",\"version\"}.","Tools open in a browser tab at http://127.0.0.1:47321/tools/<id>/ and all share ONE origin, so localStorage is shared between tools: prefix every key with the tool id (for example \"mytool.settings\") and wrap storage calls in try/catch.","Extra files go beside index.html and load by relative path.","Gemini: the user saves a key and default model in Settings. Read them from localStorage keys \"tb.geminiKey\" and \"tb.geminiModel\". Never print or log the key. Call https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent?key=<key> with fetch. If the key is missing, tell the user to open Settings (toolbox://settings).","Other web APIs work with fetch if the server allows CORS. Do not depend on CDN scripts or remote fonts; inline everything so the tool works offline.","Layout: responsive from 500px to 1920px wide, light and dark mode through prefers-color-scheme, inputs at least 16px, large tap targets, no horizontal scrolling.","Do not bind the browser shortcuts listed under \"Reserved shortcuts\". Offer on-page buttons, or use Alt+Shift+<letter> for a tool's own actions.","Offer a Copy button (navigator.clipboard.writeText inside a click handler, with a document.execCommand(\"copy\") fallback). To save files, use a Blob and an <a download> link.","Links that leave the tool open in a new tab. Do not rely on popups or window.open for essential steps.","Persist drafts and settings automatically so that reloading the tab (Ctrl+R) or restoring the session loses nothing."],"storageKeys":[{"key":"tb.geminiKey","desc":"Gemini API key saved in Settings (read only, never log it)"},{"key":"tb.geminiModel","desc":"Default Gemini model name"}],"tools":[{"id":"prompt-forge","name":"Prompt Forge"},{"id":"prompt-forge-ai","name":"Prompt Forge AI"}],"shortcuts":[{"keys":["Ctrl+T"],"group":"Tabs"},{"keys":["Ctrl+W","Ctrl+F4"],"group":"Tabs"},{"keys":["Ctrl+Shift+T"],"group":"Tabs"},{"keys":["Ctrl+Shift+D"],"group":"Tabs"},{"keys":["Ctrl+Tab","Ctrl+PageDown"],"group":"Tabs"},{"keys":["Ctrl+Shift+Tab","Ctrl+PageUp"],"group":"Tabs"},{"keys":["Ctrl+1"],"group":"Tabs"},{"keys":["Ctrl+2"],"group":"Tabs"},{"keys":["Ctrl+3"],"group":"Tabs"},{"keys":["Ctrl+4"],"group":"Tabs"},{"keys":["Ctrl+5"],"group":"Tabs"},{"keys":["Ctrl+6"],"group":"Tabs"},{"keys":["Ctrl+7"],"group":"Tabs"},{"keys":["Ctrl+8"],"group":"Tabs"},{"keys":["Ctrl+9"],"group":"Tabs"},{"keys":["Ctrl+Shift+W"],"group":"Tabs"},{"keys":["Ctrl+R","F5"],"group":"Navigation"},{"keys":["Ctrl+Shift+R","Ctrl+F5"],"group":"Navigation"},{"keys":["Alt+Left"],"group":"Navigation"},{"keys":["Alt+Right"],"group":"Navigation"},{"keys":["Alt+Home"],"group":"Navigation"},{"keys":["Ctrl+L","Alt+D","F6","Ctrl+K"],"group":"Navigation"},{"keys":["Escape"],"group":"Navigation"},{"keys":["Ctrl+F"],"group":"Page"},{"keys":["F3","Ctrl+G"],"group":"Page"},{"keys":["Shift+F3","Ctrl+Shift+G"],"group":"Page"},{"keys":["Ctrl+D"],"group":"Page"},{"keys":["Ctrl++"],"group":"Page"},{"keys":["Ctrl+-"],"group":"Page"},{"keys":["Ctrl+0"],"group":"Page"},{"keys":["Ctrl+P"],"group":"Page"},{"keys":["F11"],"group":"Page"},{"keys":["F12","Ctrl+Shift+I"],"group":"App"},{"keys":["Ctrl+,"],"group":"App"},{"keys":["F1"],"group":"App"}],"checklist":["one self-contained index.html, no external dependencies","tool.json is valid JSON","localStorage keys are prefixed with the tool id","no clash with reserved shortcuts","still works after a reload and offline","no secrets are logged or displayed"],"deliverable":"Return index.html in one code block and tool.json in a second code block, then 2-3 lines on how to add it (Settings > Add a tool, or drop the folder into the tools folder)."};
+function toolboxText(i){
+ const L=[];
+ L.push(i.name+' v'+i.version+' ('+i.origin+'). '+i.summary);
+ L.push('Rules for the tool:\n'+i.rules.map(function(x){return '- '+x}).join('\n'));
+ if(i.storageKeys&&i.storageKeys.length)L.push('Shared localStorage keys (read only):\n'+i.storageKeys.map(function(k){return '- '+k.key+': '+k.desc}).join('\n'));
+ if(i.tools&&i.tools.length)L.push('Tools already installed (do not reuse these ids or names): '+i.tools.map(function(t){return t.id+' ('+t.name+')'}).join(', '));
+ const seen={};const keys=[];(i.shortcuts||[]).forEach(function(s){s.keys.forEach(function(k){if(!seen[k]){seen[k]=1;keys.push(k)}})});
+ L.push('Reserved shortcuts (do not bind): '+keys.join(', '));
+ L.push('Check before delivering:\n'+i.checklist.map(function(x){return '- '+x}).join('\n'));
+ L.push('Deliverable: '+i.deliverable);
+ return L.join('\n\n');
+}
+/*TBEND*/
+const DEFFMT={html:'Return one complete, self-contained HTML file in a single code block (CSS in <style>, JS in <script>), then at most 3 lines on the design choices you made.',tool:'Return index.html in one code block and tool.json in a second code block, then 2-3 lines on how to add it.',code:'Put any code in a single complete, runnable code block, with an explanation of at most 3 lines.',research:'Lead with the answer in 1-2 sentences, then supporting points.',study:'Clear prose at the requested length, ready to submit.',writing:'Return only the finished text, with no commentary.',ideas:'Give distinct options, each in 1-2 lines, then your top pick and why in one sentence.',plan:'Numbered steps in order, each with a clear outcome.',general:'Answer first, then a brief explanation.'};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const est=s=>Math.ceil((s||'').length/4);
+const words=s=>((s||'').trim().match(/\S+/g)||[]).length;
+function norm(t){return (t||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\r/g,'')}
+function cleanup(t){
+ let s=norm(t).replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
+ let modal=false;
+ s=s.replace(/^(hey|hi|hello|yo)( claude| chatgpt| gpt| gemini| there)?[,!.]?\s+/i,'');
+ s=s.replace(/^please[, ]+/i,'');
+ s=s.replace(/^(i was wondering if you (?:could|can)|i(?:'d| would) like you to|i want you to|i need you to|could you|can you|would you|will you)\s+(?:please\s+)?/i,function(){modal=true;return ''});
+ s=s.replace(/^help me (?:to )?understand\b/i,'Explain');
+ s=s.replace(/^help me (?:to )?/i,'');
+ s=s.replace(/[\s,]*\b(thanks|thank you|thx)( so much| a lot| in advance)?[!. ]*$/i,'').replace(/[\s,]+$/,'');
+ s=s.replace(/(^|[.!?]\s+)i\b/g,'$1I').replace(/\bi('m|'ll|'ve|'d)\b/g,'I$1').replace(/\bi (am|have|need|want|will|would|think|was|can|do|don't)\b/g,'I $1');
+ s=s.replace(/\b(really|basically|literally|actually)\s+/gi,'');
+ s=s.replace(/\bplease\s+/gi,'');
+ s=s.replace(/!{2,}/g,'!').replace(/\?{2,}/g,'?').replace(/\.{2,}/g,'.').replace(/\s+([.,!?])/g,'$1');
+ s=s.trim();
+ if(modal)s=s.replace(/^([^.!?]*)\?/,'$1.');
+ return cap(s);
+}
+function splitItems(s){
+ const out=[];
+ s.split('\n').map(x=>x.trim()).filter(Boolean).forEach(function(ln){
+  const m=ln.replace(/^([-*•]|\d+[.)])\s+/,'').replace(/\b(e\.g|i\.e|vs|etc|Mr|Mrs|Dr|approx|St)\./gi,function(x){return x.replace('.','\u0001')});
+  m.split(/(?<=[.!?])\s+(?=[A-Za-z0-9"'(\[])/).forEach(function(p){
+   const q=cap(p.replace(/\u0001/g,'.').trim().replace(/^(also|and|then|plus|additionally|next|finally|after that)[, ]+/i,''));
+   if(q)out.push(q);
+  });
+ });
+ return out;
+}
+const isConstraint=x=>CONSTR.test(x);
+const isTask=x=>VERBS.test(x)||/\?\s*$/.test(x);
+function positive(c){let r=c;NEG.forEach(function(p){if(p[0].test(r))r=r.replace(p[0],p[1])});return r}
+function detectType(t){
+ const s=(t||'').toLowerCase();
+ const sc={code:0,study:0,writing:0,research:0,ideas:0,plan:0};
+ const add=function(k,re,w){const m=s.match(re);if(m)sc[k]+=m.length*(w||1)};
+ add('code',/\b(code|function|bug|error|script|python|javascript|typescript|html|css|api|unity|lua|roblox|c#|c\+\+|java|sql|compile|stack trace|exception|variable|loop|regex|json|git|repo|debug|refactor)\b/g,2);
+ add('study',/\b(homework|assignment|discussion post|quiz|exam|study|lecture|chapter|professor|course|textbook|submit|rubric)\b/g,2);
+ add('writing',/\b(write|rewrite|draft|email|essay|paragraph|blog|caption|post|letter|proofread|edit|tone|outline|script)\b/g);
+ add('research',/\b(research|compare|analy[sz]e|evaluate|summari[sz]e|pros and cons|difference|why|how does|explain|sources?|statistics|trend)\b/g);
+ add('ideas',/\b(ideas?|brainstorm|names?|concepts?|suggest|options|story|creative|plot)\b/g);
+ add('plan',/\b(plan|schedule|roadmap|steps|how to|strategy|milestones?|timeline|checklist)\b/g);
+ let best='general',bv=0;
+ ['code','study','writing','research','ideas','plan'].forEach(function(k){if(sc[k]>bv){bv=sc[k];best=k}});
+ return best;
+}
+function wrap(style,name,content,fence){
+ if(!content)return '';
+ if(style==='xml')return '<'+name+'>\n'+content+'\n</'+name+'>';
+ if(style==='md')return '## '+cap(name).replace(/_/g,' ')+'\n'+(fence?'"""\n'+content+'\n"""':content);
+ return cap(name).replace(/_/g,' ')+':\n'+(fence?'"""\n'+content+'\n"""':content);
+}
+function build(st){
+ const WZ=!!(st.weird&&st.weird.on);
+ const T=WZ?Object.assign({},st.t,{nopre:0,assume:0,unsure:0,quote:0,think:0,self:0,role:0}):st.t,applied=[];
+ const raw=norm(st.raw).trim().replace(/\bdont\b/gi,"don't").replace(/\bdoesnt\b/gi,"doesn't");
+ if(!raw&&!st.material.trim()&&!revampOn(st))return {prompt:'',applied:applied,type:'general'};
+ const type=st.type==='auto'?((st.tbOn||(st.html&&st.html.on))?'code':detectType(raw)):st.type;
+ let work=T.clean?cleanup(raw):raw;
+ if(T.clean&&work!==raw)applied.push('Cleaned filler');
+ let tasks=[],cons=[],ctx=[];
+ if(T.split){
+  splitItems(work).forEach(function(it){
+   if(isConstraint(it))cons.push(it);else if(isTask(it))tasks.push(it);else ctx.push(it);
+  });
+  if(!tasks.length){tasks=work?[work]:[];cons=[];ctx=[]}
+  if(ctx.length||cons.length)applied.push('Sorted context, rules and tasks');
+ }else tasks=work?[work]:[];
+ const userCons=norm(st.constraints).split('\n').map(function(x){return x.trim()}).filter(Boolean);
+ cons=cons.concat(userCons);
+ if(T.positive){cons=cons.map(function(c){const r=positive(c);if(r!==c)applied.push('Flipped a "don\'t" into a "do"');return r})}
+ const hasOld=revampOn(st),attached=hasOld&&st.oldHow!=='paste';
+ if(hasOld){const base=revampText(st.oldMode||'revamp',attached);tasks=[base+(tasks.length?' Apply these changes: '+tasks.join(' '):'')];applied.push('Revamp of '+(attached?'attached project':'previous output')+' ('+(st.oldMode||'revamp')+')')}
+ const style=!T.struct?'plain':(st.ai==='claude'?'xml':'md');
+ const parts=[];
+ if(T.role){parts.push('You are '+ROLE[type]+'.');applied.push('Added role')}
+ const mat=st.material.trim();
+ if(mat){parts.push(wrap(style,'material',mat,true));applied.push('Material placed first')}
+ if(hasOld&&!attached){parts.push(wrap(style,'previous_output',st.old.trim(),true))}
+ if(st.tbOn&&st.tbText){parts.push(wrap(style,'toolbox_platform',st.tbText));applied.push('Toolbox platform info added')}
+ const cl=[];
+ if(st.goal)cl.push('Purpose: '+st.goal);
+ ctx.forEach(function(x){cl.push(x)});
+ if(attached)cl.push('Attached project: '+(st.oldWhat||'the previous work')+'. It is attached to this message.');
+ if(hasOld&&st.oldIssues)cl.push('Known problems with the '+(attached?'attached project':'previous output')+': '+st.oldIssues);
+ (st.intent||[]).forEach(function(x){cl.push(x[0]+': '+x[1])});
+ if(st.intent&&st.intent.length)applied.push('Intent answers added');
+ norm(st.context).split('\n').map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){cl.push(x)});
+ if(cl.length)parts.push(wrap(style,'context',cl.join('\n')));
+ const rq=[];
+ if(st.audience)rq.push('Audience: '+st.audience);
+ if(st.tone)rq.push('Tone: '+st.tone);
+ if(st.length)rq.push('Length: '+st.length);
+ let fmt='';
+ if(st.format!=='auto')fmt=FORMATS[st.format];else if(T.format&&st.html&&st.html.on&&!st.tbOn)fmt=DEFFMT.html;else if(T.format&&!qActive(st.q)&&!/\b(bullets?|bullet points?|list|table|paragraphs?|steps|json|outline|one sentence|\d+\s*(sentences?|words?)|csv|code block)\b/i.test(raw+' '+userCons.join(' ')))fmt=DEFFMT[st.tbOn&&st.type==='auto'?'tool':type];
+ if(fmt){rq.push('Format: '+fmt);applied.push('Output format set')}
+ cons.forEach(function(c){rq.push(c.replace(/[.\s]+$/,''))});
+ if(rq.length)parts.push(wrap(style,'requirements',rq.map(function(x){return '- '+x}).join('\n')));
+ {const bl=behLines(st);if(bl.length){parts.push(wrap(style,'behavior',bl.map(function(x){return '- '+x}).join('\n')));applied.push('Behavior sliders ('+bl.length+')')}}
+ if(st.html&&st.html.on){parts.push(wrap(style,'html_design',htmlText(st.html)));applied.push('HTML design brief added')}
+ if(qActive(st.q)){const qt=qualityText(st.q);if(qt){parts.push(wrap(style,'quality_bar',qt));applied.push('Quality bar added')}}
+ if(st.example.trim()){parts.push(wrap(style,'example',st.example.trim()));applied.push('One-shot example')}
+ const rl=[];
+ if(st.tbOn&&st.tbText)rl.push('Follow the Toolbox platform section exactly: its rules, reserved shortcuts and storage keys. Build a tool that fits the Toolbox and does not clash with its tools.');
+ if(T.nopre)rl.push('Start directly with the answer. Skip intros, restating the question, and closing recaps or offers.');
+ if(T.assume)rl.push('If something is missing, make the most reasonable assumption, note it in one line at the end, and continue. Ask a question only if the answer would change materially.');
+ if(T.unsure)rl.push('If you are not sure or lack the information, say so plainly. Never invent facts, quotes or sources.');
+ if(T.quote&&mat){rl.push((st.matWords||words(mat))>300?'First pull the word-for-word quotes from the material that matter most, then base your answer only on those quotes.':'Base your answer on the material above. Mark anything from outside it as such.');applied.push('Quote-first grounding')}
+ if(T.unsure&&type==='research'&&!mat)rl.push('Name the source for each factual claim, or mark it as unverified.');
+ if(T.think)rl.push('Work through the problem step by step before giving the final answer.');
+ if(WZ){const zr=zanyRules(st.weird,type);zr.forEach(function(x){rl.push(x)});if(zr.length)applied.push('Weird mode ('+(zr.length-1)+' zany techniques)')}
+ if(st.q&&st.q.staged)rl.push('Deliver only stage 1: the smallest working slice that already meets the quality bar. Then list the next stages and stop so I can approve it.');
+ else if(T.batch)rl.push('Deliver the complete result in this single response so no follow-up is needed.');
+ if(st.q&&st.q.report&&st.q.checks.length)rl.push(st.q.report);
+ if(attached){rl.push('Read every attached file completely before changing anything. In one line, list what must be preserved (features, data, file names, structure).');rl.push('Return the complete changed files in separate code blocks labeled with their file names, not diffs, then at most 3 lines on what you changed. Leave files that need no change untouched and unlisted.')}
+ else if(hasOld)rl.push('Return the complete revised result, not a diff, then at most 3 lines on what you changed. Keep everything that already works.');
+ if(st.html&&st.html.on)rl.push('Before you send, silently check spacing consistency, type hierarchy at 400px and 1200px wide, color contrast and every state, and fix any miss. Do not show this check.');
+ if(T.self)rl.push('Before you send, silently check the answer against every requirement above and fix any miss. Do not show this check.');
+ if(rl.length)parts.push(wrap(style,'rules',rl.map(function(x){return '- '+x}).join('\n')));
+ let tk='';
+ if(tasks.length>1&&T.batch){tk='Complete all '+tasks.length+' in order:\n'+tasks.map(function(x,i){return (i+1)+'. '+x}).join('\n');applied.push('Batched '+tasks.length+' tasks')}
+ else tk=tasks.join('\n');
+ parts.push(wrap(style,'task',tk));
+ const seen={};
+ const ap=applied.filter(function(a){if(seen[a])return false;seen[a]=1;return true});
+ return {prompt:parts.join('\n\n'),applied:ap,type:type};
+}
+const CHECKS=[
+ ['Goal',/\b(so that|in order to|because|my goal|the goal|to help|for a |for my |for an |purpose)\b/i],
+ ['Format',/\b(list|table|bullets?|paragraphs?|steps|json|outline|essay|code|summary|one sentence|tl;?dr|step[- ]by[- ]step|markdown|csv|format)\b/i],
+ ['Length',/\b\d+\s*(words?|sentences?|paragraphs?|lines?|bullets?|minutes?|pages?|chars?|characters?)\b|\b(brief|short|concise|detailed|one paragraph|one sentence|tl;?dr)\b/i],
+ ['Audience or tone',/\b(audience|tone|formal|casual|friendly|professional|beginner|expert|plain|simple|persuasive|funny|serious|for (a|an|my) [a-z]+)\b/i],
+ ['Rules',/\b(must|only|at least|at most|under|no more than|without|avoid|don'?t|do not|never|limit|exactly)\b/i],
+ ['Room to say "not sure"',/(not sure|don'?t know|unsure|say so|admit)/i]
+];
+function completeness(text,hasMaterial,hasExample,sentences){
+ const hit=[],miss=[];
+ CHECKS.forEach(function(c){(c[1].test(text)?hit:miss).push(c[0])});
+ (sentences>=2||hasMaterial?hit:miss).push('Context');
+ (hasMaterial||hasExample||/\b(for example|e\.g\.|such as|like this)\b/i.test(text)?hit:miss).push('Example or material');
+ (/\b[A-Za-z]{3,}/.test(text)?hit:miss).push('Clear task');
+ return {n:hit.length,total:hit.length+miss.length,miss:miss};
+}
+function analyze(raw,mat,t){
+ const f=[];const s=norm(raw).trim();if(!s)return f;
+ const w=words(s);
+ if(w<6)f.push(['warn','Very short ('+w+' words). The AI has to guess your goal, audience and format, which causes extra rounds.']);
+ const vague=(s.match(/\b(good|better|best|nice|great|interesting|stuff|things?|something|somehow|some|cool|awesome|improve)\b/gi)||[]);
+ if(vague.length)f.push(['warn','Vague words: "'+Array.from(new Set(vague.map(function(x){return x.toLowerCase()}))).join('", "')+'". Swap them for something measurable, like "under 400 words", "for a beginner" or "with 3 examples".']);
+ if(!/\b(list|table|bullets?|paragraphs?|steps|json|outline|essay|code|summary|sentences?|words?|format)\b/i.test(s))f.push(['warn','No output format or length stated. Pick one under Fine-tune › Details.']);
+ const neg=(s.match(/\b(don'?t|do not|never|avoid|without)\b/gi)||[]).length;
+ if(neg)f.push(['info',neg+' "don\'t" style instruction'+(neg>1?'s':'')+'. Saying what to do instead works better; known ones are flipped automatically.']);
+ const caps=(s.match(/\b[A-Z]{4,}\b/g)||[]).filter(function(x){return !/^(HTML|JSON|CSV|HTTP|HTTPS|CSS|API|SQL|NASA|YAML|XML|REST|JAVA|ROBLOX|CIST)$/.test(x)});
+ if(caps.length>1)f.push(['info','ALL-CAPS emphasis can make models overreact. Plain wording plus a reason works better.']);
+ if(/\b(above|attached|the file|the document|the text below|this (text|essay|code|article))\b/i.test(s)&&!mat.trim())f.push(['warn','You refer to something that is not in the prompt. Paste it into the material box, or the AI will guess or ask.']);
+ if(/\b(latest|current(ly)?|today|this week|news|right now|up[- ]to[- ]date|202\d)\b/i.test(s))f.push(['info','This needs fresh facts. Web search costs noticeably more usage, so switch it on only when you truly need it.']);
+ if(/^\s*(act as|you are)\b/i.test(s))f.push(['info','A role line is optional and often not needed on modern models. It helps most when it changes the voice or expertise.']);
+ const q=(s.match(/\?/g)||[]).length;
+ if(q>=2||t>=3)f.push(['ok','Several asks in one message is good for usage. They are batched into one numbered task list.']);
+ if(w>1500)f.push(['warn','Very long input. Send only the sections the AI needs, since long inputs use more of your limit.']);
+ if(/\b(thanks|thank you|please|hey|hi|hello)\b/i.test(s))f.push(['ok','Politeness filler removed. It costs tokens and adds nothing.']);
+ return f;
+}
+/*END*/
+
+const TECH=[
+{k:'clean',n:'Clean filler',d:'Strips greetings, "can you...", thanks and hedging words.',lv:[1,1,1]},
+{k:'split',n:'Sort into context, rules and tasks',d:'Splits your text by sentence type so each part sits in its own labeled section.',lv:[1,1,1]},
+{k:'batch',n:'Batch: finish everything in one reply',d:'Numbers multiple asks and demands one complete response, saving follow-up rounds.',lv:[1,1,1]},
+{k:'positive',n:'Flip "don\'t" into "do"',d:'Positive instructions are followed more reliably than prohibitions.',lv:[1,1,1]},
+{k:'format',n:'Specify output format',d:'Adds a format line by task type when you did not pick one.',lv:[1,1,1]},
+{k:'nopre',n:'No preamble or recap',d:'Cuts intros and closing offers, so the reply uses fewer output tokens.',lv:[1,1,1]},
+{k:'assume',n:'Assume instead of asking',d:'Makes it state assumptions and continue, rather than stopping to ask you.',lv:[1,1,1]},
+{k:'unsure',n:'Allow "I don\'t know"',d:'Permission to admit uncertainty drastically cuts made-up facts.',lv:[0,1,1]},
+{k:'quote',n:'Ground in your material',d:'With pasted material, asks for quotes first (long text) or limits answers to it.',lv:[0,1,1]},
+{k:'struct',n:'Use tags or headings',d:'Separates material, context, rules and task so nothing blurs together.',lv:[0,1,1]},
+{k:'self',n:'Silent self-check',d:'Asks it to verify against your requirements before replying.',lv:[0,0,1]},
+{k:'think',n:'Reason step by step',d:'Helps logic, math and debugging. Skip it for simple writing, it can cost more.',lv:[0,0,1]},
+{k:'role',n:'Add a role line',d:'Optional. Useful when you want a specific expertise or voice.',lv:[0,0,1]}
+];
+const $=function(id){return document.getElementById(id)};
+(function(){
+ const box=$('techs');
+ TECH.forEach(function(t){
+  const l=document.createElement('label');l.className='tech';
+  l.innerHTML='<input type="checkbox" id="t_'+t.k+'"><span><b>'+t.n+'</b><small>'+t.d+'</small></span>';
+  box.appendChild(l);
+ });
+})();
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+let TB_TEXT=toolboxText(DEFAULT_TB);
+$('tbsrc').textContent='(built-in snapshot)';
+try{if(localStorage.getItem('pf_tbtool')==='1')$('tbtool').checked=true}catch(e){}
+$('tbtool').addEventListener('change',function(){try{localStorage.setItem('pf_tbtool',$('tbtool').checked?'1':'0')}catch(e){}render()});
+try{fetch('/api/toolbox').then(function(r){return r.ok?r.json():Promise.reject()}).then(function(i){if(!i||!i.rules)return;TB_TEXT=toolboxText(i);$('tbsrc').textContent='(live from Toolbox, '+(i.tools||[]).length+' tools installed)';render()}).catch(function(){})}catch(e){}
+function hState(){
+ const mode=$('h_mode').value,why=htmlLikely($('raw').value+' '+($('oldon').checked?$('oldwhat').value:''),$('mat').value+' '+($('oldon').checked?$('old').value:''),$('tbtool').checked);
+ const on=mode==='yes'||(mode==='auto'&&!!why);
+ const a={};HQ.forEach(function(q){const v=($('hs_'+q.id).value||'').trim();if(v)a[q.id]=v});
+ const extras=[],xi=[];document.querySelectorAll('#hextras input').forEach(function(e){if(e.checked){extras.push(HEXTRAS[+e.getAttribute('data-hx')]);xi.push(+e.getAttribute('data-hx'))}});
+ return {on:on,why:mode==='yes'?'You chose HTML output':why,a:a,extras:extras,xi:xi,distinct:$('h_distinct').checked,states:$('h_states').checked,a11y:$('h_a11y').checked};
+}
+function wState(){
+ const sel=[];ZT.forEach(function(z){if($('z_'+z.k).checked)sel.push(z.k)});
+ return {on:$('w_on').checked,lvl:+$('w_lvl').value,voice:$('w_voice').value,sel:sel};
+}
+function bState(){const o={};BEH.forEach(function(b){o[b.id]=+$('b_'+b.id).value});return o}
+function qState(){
+ const checks=[],on={};
+ document.querySelectorAll('#qchecks input').forEach(function(e){if(e.checked)on[e.getAttribute('data-q')]=1});
+ let rule='';
+ QCHECKS.forEach(function(c){if(on[c.k]&&c.t)checks.push(c.t);if(on[c.k]&&c.rule)rule=c.rule});
+ return {ref:$('q_ref').value.trim(),done:$('q_done').value.trim(),checks:checks,staged:!!on.staged,report:rule,keys:Object.keys(on)};
+}
+function iState(){
+ const a={};IQ.forEach(function(q){a[q.id]=($('i_'+q.id).value||'').trim()});
+ return a;
+}
+function intentList(){
+ const a=iState(),o=[];
+ IQ.forEach(function(q){if(a[q.id]&&q.to!=='goal'&&q.to!=='audience'&&q.to!=='rules'&&q.to!=='avoid')o.push([q.to,a[q.id]])});
+ return o;
+}
+function getState(){
+ const t={};TECH.forEach(function(x){t[x.k]=$('t_'+x.k).checked});
+ return {raw:$('raw').value,material:$('mat').value,type:$('type').value,ai:$('ai').value,goal:$('goal').value.trim()||iState().why,audience:$('audience').value.trim()||iState().who,tone:$('tone').value.trim(),length:$('length').value.trim(),format:$('format').value,constraints:[$('constraints').value,iState().limits,iState().avoid?'Avoid: '+iState().avoid:''].filter(Boolean).join('\n'),context:$('ctx').value,example:$('ex').value,oldOn:$('oldon').checked,oldHow:$('oldhow').value,old:$('old').value,oldMode:$('oldmode').value,oldWhat:$('oldwhat').value.trim(),oldIssues:$('oldissues').value.trim(),beh:bState(),weird:wState(),q:qState(),html:hState(),intent:intentList(),tbOn:$('tbtool').checked,tbText:TB_TEXT,t:t};
+}
+function setLevel(i){TECH.forEach(function(x){$('t_'+x.k).checked=!!x.lv[i]});render()}
+function bar(label,n,total,cls){
+ return '<div class="meter'+(cls?' '+cls:'')+'"><div class="meter-h"><span>'+label+'</span><b>'+n+' / '+total+'</b></div><div class="bar" role="img" aria-label="'+label+': '+n+' of '+total+'"><i style="width:'+Math.round(100*n/total)+'%"></i></div></div>';
+}
+function render(){
+ const st=getState();
+ const r=build(st);
+ $('out').value=r.prompt;
+ $('copy').disabled=!r.prompt;
+ $('tb').textContent=est(st.raw+st.material+(revampOn(st)&&st.oldHow==='paste'?st.old:''));
+ $('ta').textContent=est(r.prompt);
+ $('applied').textContent=r.applied.length?('Applied: '+r.applied.join(', ')):'';
+ $('detected').textContent=st.type==='auto'&&st.raw.trim()?'(detected: '+r.type+')':'';
+ const nTasks=(r.prompt.match(/^\d+\. /gm)||[]).length;
+ const cb=completeness(st.raw,!!st.material.trim(),!!st.example.trim(),splitItems(norm(st.raw)).length);
+ const ca=completeness(r.prompt,!!st.material.trim(),!!st.example.trim(),9);
+ let h='';
+ if(st.raw.trim()||st.material.trim()){
+  h=bar('Your prompt as written',cb.n,cb.total)+bar('After Prompt Forge',ca.n,ca.total,'after');
+  if(ca.miss.length)h+='<p class="miss">Still missing: <b>'+ca.miss.map(esc).join(', ')+'</b>. Fill these under <button type="button" class="link" data-open="dbox">Fine-tune › Details</button> for the biggest gain. The score is a rough heuristic.</p>';
+ }else h='<p class="empty">Type a prompt to see its check.</p>';
+ $('completeness').innerHTML=h;
+ $('oldpaste').hidden=$('oldhow').value!=='paste';
+ $('wopts').hidden=!st.weird.on;$('ztechs').hidden=!st.weird.on;$('zhint').hidden=!st.weird.on;
+ TECH.forEach(function(x){if(ZHIDE.indexOf(x.k)>=0)$('t_'+x.k).parentNode.style.display=st.weird.on?'none':''});
+ $('wv').textContent=st.weird.lvl===0?'off':st.weird.lvl<4?'quirky':st.weird.lvl<7?'zany':st.weird.lvl<10?'wild':'full chaos';
+ BEH.forEach(function(b){const v=st.beh[b.id];$('bv_'+b.id).textContent=v===5?'default':(v<5?b.lo+' '+(5-v):b.hi+' '+(v-5));$('bv_'+b.id).classList.toggle('moved',v!==5)});
+ $('btemp').textContent=st.beh.creative===5?'':'If you use an API: temperature about '+(Math.round((0.1+st.beh.creative*0.09)*100)/100)+' matches the Creativity slider.';
+ try{if($('b_remember').checked){const o={};BEH.forEach(function(b){if(st.beh[b.id]!==5)o[b.id]=st.beh[b.id]});localStorage.setItem('pf_s',JSON.stringify(o))}else localStorage.removeItem('pf_s')}catch(e){}
+ $('hbox').hidden=!st.html.on;
+ $('hbadge').textContent=st.html.on?('HTML output detected. '+st.html.why+'.'):'';
+ try{if($('h_remember').checked)localStorage.setItem('pf_h',JSON.stringify({a:st.html.a,x:st.html.xi,d:st.html.distinct,s:st.html.states,y:st.html.a11y}));else localStorage.removeItem('pf_h')}catch(e){}
+ const fs=analyze(st.raw,st.material,nTasks);
+ if(st.html.on&&!Object.keys(st.html.a).length)fs.push(['info','This will output HTML. Answer a few questions under Fine-tune › HTML design (layout, visual style, theme, density) so the AI does not fall back on its generic default look.']);
+ if(/\b(game|asset|sprite|texture|model|level|animation|logo|icon|ui|character|map|sound|music)\b/i.test(st.raw)&&!qActive(st.q))fs.push(['info','This looks like a game or asset request. Open Fine-tune › Quality bar and add your reference traits so the AI can aim at a checkable standard.']);
+ const icon={warn:'⚠️',info:'💡',ok:'✅'};
+ $('findings').innerHTML=fs.map(function(f){return '<li class="'+f[0]+'"><span class="ic" aria-hidden="true">'+icon[f[0]]+'</span><span>'+esc(f[1])+'</span></li>'}).join('');
+ try{if($('remember').checked)localStorage.setItem('pf_ctx',$('ctx').value)}catch(e){}
+ try{if($('qremember').checked){const q=qState();localStorage.setItem('pf_q',JSON.stringify({ref:q.ref,done:q.done,checks:q.keys}))}else localStorage.removeItem('pf_q')}catch(e){}
+ chips(st);
+ saveDraft();
+}
+const DRAFT_KEY='prompt-forge.draft';
+const HOTKEYS={KeyC:'copy'};
+let toastT=0,hWas=false,draftT=0;
+function toast(msg,bad,action){
+ const t=$('toast');t.textContent=msg;t.classList.toggle('bad',!!bad);t.classList.toggle('act',!!action);
+ if(action){const b=document.createElement('button');b.type='button';b.textContent=action.label;b.addEventListener('click',function(){t.classList.remove('show');action.fn()});t.appendChild(b)}
+ t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show','act')},action?6000:2200);
+}
+function flash(el){if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function chip(id,text,on){const c=$(id);if(!c)return;c.textContent=text||'';c.classList.toggle('on',!!on)}
+function chips(st){
+ const dn=['goal','audience','tone','length','constraints','ex'].filter(function(i){return $(i).value.trim()}).length+($('format').value!=='auto'?1:0);
+ chip('c_d',dn?dn+' of 7 filled':'Best score boost',dn>0);
+ const mw=st.material.trim()?words(st.material):0;
+ chip('c_m',mw?mw+' words':'',mw>0);
+ chip('c_o',st.oldOn?'On · '+({revamp:'Revamp',restyle:'Restyle',fix:'Fix only',rebuild:'Rebuild'}[st.oldMode]||st.oldMode):'',st.oldOn);
+ const cc=[];if(st.tbOn)cc.push('Toolbox');if(st.context.trim())cc.push('Context');
+ chip('c_c',cc.join(' + '),cc.length>0);
+ const ia=iState(),inN=IQ.filter(function(q){return ia[q.id]}).length;
+ chip('c_i',inN?inN+' answered':'',inN>0);
+ chip('c_q',qActive(st.q)?'On · '+st.q.keys.length+' checks':'',qActive(st.q));
+ const hn=Object.keys(st.html.a).length+st.html.extras.length;
+ chip('c_h',st.html.on?(hn?hn+' set':'Detected'):'',true);
+ if(st.html.on&&!hWas){const c=$('c_h');c.classList.remove('new');void c.offsetWidth;c.classList.add('new')}
+ hWas=st.html.on;
+ $('hbox').classList.toggle('hot',st.html.on&&!hn);
+ $('hoff').hidden=$('h_mode').value!=='no';
+ const bn=BEH.filter(function(b){return st.beh[b.id]!==5}).length;
+ chip('c_b',bn?bn+' changed':'',bn>0);
+ const tn=TECH.filter(function(x){return st.t[x.k]&&!(st.weird.on&&ZHIDE.indexOf(x.k)>=0)}).length,zn=st.weird.on?st.weird.sel.length:0;
+ chip('c_t',(tn+zn)+' on'+(zn?' · '+zn+' zany':''),false);
+ chip('c_w',st.weird.on?'On · '+$('wv').textContent:'',st.weird.on);
+}
+const DRAFT_SKIP=['out','gkey','ctx','remember','q_ref','q_done','qremember','h_remember','b_remember','gremember','h_distinct','h_states','h_a11y','tbtool'];
+function collect(all){
+ const o={};
+ document.querySelectorAll('main input[id],main select[id],main textarea[id]').forEach(function(e){
+  if(e.id==='out'||e.id==='gkey'||e.type==='password')return;
+  if(!all&&(DRAFT_SKIP.indexOf(e.id)>=0||/^(hs_|b_)/.test(e.id)))return;
+  o[e.id]=(e.type==='checkbox'||e.type==='radio')?e.checked:e.value;
+ });
+ if(all)document.querySelectorAll('#qchecks input,#hextras input').forEach(function(e){o[(e.hasAttribute('data-q')?'q:'+e.getAttribute('data-q'):'hx:'+e.getAttribute('data-hx'))]=e.checked});
+ return o;
+}
+function apply(o){Object.keys(o||{}).forEach(function(id){
+ const m=/^(q|hx):(.+)$/.exec(id);
+ const e=m?document.querySelector(m[1]==='q'?'#qchecks input[data-q="'+m[2]+'"]':'#hextras input[data-hx="'+m[2]+'"]'):$(id);
+ if(!e)return;if(e.type==='checkbox'||e.type==='radio')e.checked=!!o[id];else if(typeof o[id]==='string')e.value=o[id];
+})}
+function saveDraft(){clearTimeout(draftT);draftT=setTimeout(function(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(collect(false)))}catch(e){}},400)}
+function restoreDraft(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')}catch(e){}
+ if(!d||typeof d!=='object')return;
+ apply(d);render();
+ if($('aicopy'))$('aicopy').disabled=!$('aiout').value;
+ if(d.raw&&d.raw.trim())toast('Draft restored');
+}
+document.addEventListener('click',function(e){
+ const t=e.target&&e.target.closest&&e.target.closest('[data-open]');if(!t)return;
+ e.preventDefault();const d=$(t.getAttribute('data-open'));if(!d)return;
+ d.open=true;
+ if(d.scrollIntoView)d.scrollIntoView({behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ const f=d.querySelector('.acc-b input,.acc-b select,.acc-b textarea');if(f)setTimeout(function(){f.focus({preventScroll:true})},300);
+});
+document.addEventListener('keydown',function(e){
+ if(!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey||!HOTKEYS[e.code])return;
+ const b=$(HOTKEYS[e.code]);if(b&&!b.disabled){e.preventDefault();b.click()}
+});
+async function copyText(o,b,label){
+ if(!o.value)return;
+ let ok=false;
+ try{await navigator.clipboard.writeText(o.value);ok=true}
+ catch(e){o.focus();o.select();try{ok=document.execCommand('copy')}catch(_){ok=false}}
+ b.textContent=ok?'Copied ✓':'Select the text and copy';
+ b.classList.toggle('done',ok);b.classList.toggle('bad',!ok);
+ toast(ok?'Copied to the clipboard':'Copy was blocked. The text is selected, press Ctrl+C.',!ok);
+ clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=label;b.classList.remove('done','bad')},1800);
+}
+document.addEventListener('input',render);
+document.addEventListener('change',function(e){
+ if(e.target&&e.target.name==='lvl'){setLevel(+e.target.value);flash($('out'));return}
+ render();
+ if(e.target&&/^(checkbox|radio|select-one)$/.test(e.target.type)&&e.target.id!=='gremember')flash($('out'));
+});
+$('copy').addEventListener('click',function(){copyText($('out'),$('copy'),'Copy prompt')});
+$('example').addEventListener('click',function(){
+ $('raw').value="hey can you help me write something about how video essays are made, make it good but not too long. i have a class presentation on friday. don't use jargon. thanks!!";
+ render();flash($('out'));toast('Example loaded');
+});
+$('clear').addEventListener('click',function(){
+ const snap=collect(true);
+ ['raw','mat','goal','audience','tone','length','constraints','ex'].forEach(function(i){$(i).value=''});
+ $('format').value='auto';$('type').value='auto';['q_ref','q_done'].forEach(function(i){$(i).value=''});IQ.forEach(function(q){$('i_'+q.id).value=''});document.querySelectorAll('#qchecks input').forEach(function(e){e.checked=false});HQ.forEach(function(q){$('hs_'+q.id).value=''});document.querySelectorAll('#hextras input').forEach(function(e){e.checked=false});$('h_mode').value='auto';$('old').value='';$('oldissues').value='';$('oldwhat').value='';$('oldon').checked=false;$('oldhow').value='attach';$('oldmode').value='revamp';BEH.forEach(function(b){$('b_'+b.id).value=5});$('w_on').checked=false;$('w_lvl').value=4;$('w_voice').value='';ZT.forEach(function(z){$('z_'+z.k).checked=z.lvl<=4});render();flash($('out'));
+ toast('Cleared',false,{label:'Undo',fn:function(){apply(snap);render();flash($('out'));toast('Restored')}});
+});
+try{const c=localStorage.getItem('pf_ctx');if(c){$('ctx').value=c;$('remember').checked=true}}catch(e){}
+(function(){
+ const qb=$('qchecks');
+ QCHECKS.forEach(function(c){
+  const l=document.createElement('label');l.className='tech';
+  l.innerHTML='<input type="checkbox" data-q="'+c.k+'"><span><b>'+esc(c.n)+'</b></span>';
+  qb.appendChild(l);
+ });
+ const ib=$('iq');
+ let il='';
+ IQ.forEach(function(q){
+  const d=document.createElement('div');
+  const lab=grp(IG,q.id,il)+'<label class="lbl" for="i_'+q.id+'">'+esc(q.n)+'</label>';
+  il=IG[q.id];
+  d.innerHTML=lab+(q.sel?'<select id="i_'+q.id+'">'+q.sel.map(function(o){return '<option value="'+esc(o)+'">'+(o||'No preference')+'</option>'}).join('')+'</select>':'<input type="text" id="i_'+q.id+'" placeholder="'+esc(q.ph)+'">');
+  ib.appendChild(d);
+ });
+ try{
+  const s=JSON.parse(localStorage.getItem('pf_q')||'null');
+  if(s){$('q_ref').value=s.ref||'';$('q_done').value=s.done||'';(s.checks||[]).forEach(function(k){const e=document.querySelector('#qchecks input[data-q="'+k+'"]');if(e)e.checked=true});$('qremember').checked=true;$('qbox').open=true}
+ }catch(e){}
+})();
+(function(){
+ const hq=$('hq');
+ let hl='';
+ HQ.forEach(function(q){
+  const d=document.createElement('div');
+  d.innerHTML=grp(HG,q.id,hl)+'<label class="lbl" for="hs_'+q.id+'">'+esc(q.n)+'</label>'+(q.o?'<select id="hs_'+q.id+'"><option value="">You choose</option>'+q.o.map(function(o){return '<option value="'+esc(o)+'">'+esc(o)+'</option>'}).join('')+'</select>':'<input type="text" id="hs_'+q.id+'" placeholder="'+esc(q.t)+'">');
+  hl=HG[q.id];hq.appendChild(d);
+ });
+ const ex=$('hextras');
+ HEXTRAS.forEach(function(x,i){const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" data-hx="'+i+'"> '+esc(x);ex.appendChild(l)});
+ const pb=$('hpresets');
+ HPRESETS.forEach(function(p,pi){
+  const b=document.createElement('button');b.type='button';b.textContent=p.n;
+  b.addEventListener('click',function(){
+   HQ.forEach(function(q){if(q.o&&p.v[q.id]!==undefined)$('hs_'+q.id).value=q.o[p.v[q.id]]});
+   render();flash($('out'));toast('Preset applied: '+p.n);
+  });
+  pb.appendChild(b);
+ });
+ try{
+  const s=JSON.parse(localStorage.getItem('pf_h')||'null');
+  if(s){HQ.forEach(function(q){if(s.a&&s.a[q.id])$('hs_'+q.id).value=s.a[q.id]});(s.x||[]).forEach(function(i){const e=document.querySelector('#hextras input[data-hx="'+i+'"]');if(e)e.checked=true});$('h_remember').checked=true;if(s.d===false)$('h_distinct').checked=false;if(s.s===false)$('h_states').checked=false;if(s.y===false)$('h_a11y').checked=false}
+ }catch(e){}
+})();
+(function(){
+ const bb=$('beh');
+ BEH.forEach(function(b){
+  const d=document.createElement('div');d.className='sl';
+  d.innerHTML='<div class="slh"><b>'+esc(b.n)+'</b><span class="val" id="bv_'+b.id+'"></span></div><div class="slr"><small>'+esc(b.lo)+'</small><input type="range" min="0" max="10" step="1" value="5" id="b_'+b.id+'" aria-label="'+esc(b.n)+': '+esc(b.lo)+' to '+esc(b.hi)+'"><small>'+esc(b.hi)+'</small></div>';
+  bb.appendChild(d);
+ });
+ const pb=$('bpresets');
+ BPRESETS.forEach(function(p){
+  const x=document.createElement('button');x.type='button';x.textContent=p.n;
+  x.addEventListener('click',function(){BEH.forEach(function(b){$('b_'+b.id).value=p.v[b.id]!==undefined?p.v[b.id]:5});render();flash($('out'));toast('Preset applied: '+p.n)});
+  pb.appendChild(x);
+ });
+ try{
+  const s=JSON.parse(localStorage.getItem('pf_s')||'null');
+  if(s){BEH.forEach(function(b){if(s[b.id]!==undefined)$('b_'+b.id).value=s[b.id]});$('b_remember').checked=true}
+ }catch(e){}
+})();
+(function(){
+ const box=$('ztechs');
+ ZT.forEach(function(z){
+  const l=document.createElement('label');l.className='tech';
+  l.innerHTML='<input type="checkbox" id="z_'+z.k+'"><span><b>'+esc(z.n)+'</b><small>'+esc(z.d)+' (zaniness '+z.lvl+'+)</small></span>';
+  box.appendChild(l);
+ });
+ const v=$('w_voice');v.innerHTML='<option value="">You pick a character</option>'+ZVOICES.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('');
+ function zap(n){ZT.forEach(function(z){$('z_'+z.k).checked=z.lvl<=n})}
+ zap(+$('w_lvl').value);
+ $('w_lvl').addEventListener('input',function(){zap(+$('w_lvl').value)});
+ $('w_rand').addEventListener('click',function(){
+  $('w_on').checked=true;
+  const n=4+Math.floor(Math.random()*3);const idx=ZT.map(function(_,i){return i}).sort(function(){return Math.random()-.5}).slice(0,n);
+  ZT.forEach(function(z,i){$('z_'+z.k).checked=idx.indexOf(i)>=0});
+  render();flash($('out'));toast('Surprise: '+n+' zany techniques picked');
+ });
+ $('w_none').addEventListener('click',function(){ZT.forEach(function(z){$('z_'+z.k).checked=false});render();flash($('out'));toast('Zany picks cleared')});
+})();
+$('hshow').addEventListener('click',function(){$('h_mode').value='yes';render();$('hbox').open=true;flash($('out'));toast('HTML design questions are back')});
+setLevel(1);
+restoreDraft();
+(function(){
+ const list=document.querySelector('.acc-list');if(!list)return;
+ const boxes=[].slice.call(list.querySelectorAll(':scope>details.acc'));
+ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ boxes.forEach(function(d){d.addEventListener('toggle',function(){
+  if(!d.open)return;
+  boxes.forEach(function(o){if(o!==d&&o.open)o.open=false});
+  const r=d.getBoundingClientRect();if(r.top<0&&d.scrollIntoView)d.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});
+ })});
+ const sum=$('ftsum');let t=0;
+ function sync(){
+  let h='';
+  boxes.forEach(function(d){
+   if(d.hidden)return;const c=d.querySelector('.chip');
+   if(!c||!c.classList.contains('on')||!c.textContent.trim())return;
+   const i=d.querySelector('.acc-i'),b=d.querySelector('.acc-t b');
+   h+='<button type="button" data-open="'+d.id+'"><span aria-hidden="true">'+esc(i?i.textContent:'')+'</span> '+esc(b?b.textContent:d.id)+' · '+esc(c.textContent)+'</button>';
+  });
+  sum.innerHTML=h||'<span class="none">Nothing changed yet. Every group below is optional.</span>';
+ }
+ sync();
+ new MutationObserver(function(){clearTimeout(t);t=setTimeout(sync,30)}).observe(list,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
+ const mb=$('mbar'),mc=$('mcopy'),mj=$('mjump'),cp=$('copy'),op=$('outpanel');
+ function mirror(){mc.disabled=cp.disabled;mc.textContent=cp.textContent;mc.classList.toggle('done',cp.classList.contains('done'));mc.classList.toggle('bad',cp.classList.contains('bad'));$('mtok').textContent=$('ta').textContent}
+ mirror();
+ new MutationObserver(mirror).observe(cp,{attributes:true,childList:true,characterData:true,subtree:true});
+ new MutationObserver(mirror).observe($('ta'),{childList:true,characterData:true,subtree:true});
+ mc.addEventListener('click',function(){cp.click()});
+ mj.addEventListener('click',function(){op.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})});
+ if('IntersectionObserver' in window)new IntersectionObserver(function(es){const v=es[0].isIntersecting;mb.classList.toggle('away',v);mb.inert=v}).observe(op);
+})();
+</script>
+</body>
+</html>

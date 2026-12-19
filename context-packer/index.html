@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Context Packer</title><style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);--bg-2:light-dark(#e8dfd0,#141920);--surface:light-dark(#fffdf9,#1a1f26);--surface-2:light-dark(#f6f0e6,#222831);--field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);--mute:light-dark(#5a554d,#aaa498);--line:light-dark(#e0d7c9,#2b323d);--line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);--iron-deep:light-dark(#25324c,#2b3b5a);--iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);--ember-ink:light-dark(#ffffff,#1c0d03);--ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);--ok-soft:light-dark(#e3f3ea,#15291e);--warn:light-dark(#94470a,#f5b45c);--warn-soft:light-dark(#fdf1e1,#33260f);--err:light-dark(#b42318,#ff9a90);--err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));--sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;--t-l:clamp(1.06rem,1rem + .3vw,1.22rem);--t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);--ease:cubic-bezier(.2,.7,.2,1)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+code{font:.9em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px);min-width:0}
+.card.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0 0 var(--s3);color:var(--iron);display:flex;align-items:center;gap:10px}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+label{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1)}
+textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;display:block;font:16px/1.5 var(--f-mono)}
+select{min-height:44px;cursor:pointer;width:auto!important;max-width:100%}
+:is(textarea,select,input):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{accent-color:var(--ember);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:var(--t-s);font-weight:400;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button.primary{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.primary:hover{background:color-mix(in oklab,var(--ember) 86%,#000)}
+button.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.small{min-height:36px;padding:6px 10px;font-size:var(--t-s)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}.grow{flex:1 1 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 var(--s4)}
+.stat{display:inline-flex;gap:4px;align-items:baseline;background:var(--iron-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:var(--t-xs);color:var(--mute)}.stat b{color:var(--iron);font-size:var(--t-s)}
+.muted{color:var(--mute);font-size:var(--t-s)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--iron-deep);color:#fff;padding:10px 16px;border-radius:var(--r2);font-weight:600;box-shadow:var(--sh2);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none;z-index:50}.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted.grow{flex-basis:220px}
+</style><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const estTok=t=>Math.ceil((t||'').length/4);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copyText(t){if(!t){toast('Nothing to copy');return}try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function debounce(f,ms=300){let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}}
+// Toolbox "Send to tool": the app fires this event with {text, from}. A tool that handles it calls preventDefault().
+window.addEventListener('toolbox-receive',e=>{if(typeof window.TB_RECEIVE!=='function')return;e.preventDefault();try{window.TB_RECEIVE(String(e.detail&&e.detail.text||''),String(e.detail&&e.detail.from||''))}catch(err){}toast('Received '+(e.detail&&e.detail.text||'').length.toLocaleString('en-US')+' characters')});
+</script></head><body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">📦</span><div><h1>Context Packer</h1><p class="sub">Pack files, logs and notes into one compact, labeled block for an AI chat. Fewer tokens and clearer structure, so the AI reads the right things.</p></div></div><span class="pill">Runs in your browser · 0 AI tokens</span></header>
+<main>
+<section class="card">
+ <h2><span class="step">1</span>Sources</h2>
+ <div class="row"><button class="primary" id="add">+ Add text source</button><button id="pick">Add files…</button><input type="file" id="files" multiple hidden><span class="muted grow">or drag and drop files anywhere on this page</span><button class="danger" id="clear">Clear all</button></div>
+ <div id="sources" style="display:grid;gap:var(--s3);margin-top:var(--s3)"></div>
+</section>
+<section class="card">
+ <h2><span class="step">2</span>Compression</h2>
+ <div class="row" style="gap:var(--s1) var(--s4)">
+  <label class="chk"><input type="checkbox" id="o-trail" checked>Trim trailing spaces</label>
+  <label class="chk"><input type="checkbox" id="o-blank" checked>Collapse blank lines</label>
+  <label class="chk"><input type="checkbox" id="o-json" checked>Minify valid JSON</label>
+  <label class="chk"><input type="checkbox" id="o-indent">Shrink indentation (4 spaces → 1)</label>
+  <label class="chk"><input type="checkbox" id="o-comments">Strip code comments</label>
+  <label class="chk"><input type="checkbox" id="o-dupes">Fold repeated lines (logs)</label>
+  <label class="chk"><input type="checkbox" id="o-ts">Strip log timestamps</label>
+ </div>
+ <div class="row" style="margin-top:var(--s2);gap:var(--s2) var(--s4)">
+  <label class="chk">Max lines per source <input type="number" id="o-max" value="0" min="0" style="width:100px"></label><span class="muted">0 = no limit. Keeps the start and end, cuts the middle.</span>
+  <span class="grow"></span>
+  <label class="chk">Wrap as <select id="o-wrap"><option value="xml">XML tags (best for Claude)</option><option value="md">Markdown fences</option><option value="plain">Plain headers</option></select></label>
+ </div>
+ <label for="task">Task or question, placed after the context (optional)</label>
+ <textarea id="task" style="min-height:64px;font-family:var(--f-body)" placeholder="e.g. Find the cause of the error in the log, using the code above."></textarea>
+</section>
+<section class="card hero">
+ <h2><span class="step">3</span>Packed output</h2>
+ <div class="row" style="margin-bottom:var(--s3)"><span class="stat">Before <b id="s-before">0</b></span><span class="stat">After <b id="s-after">0</b> tokens</span><span class="stat">Saved <b id="s-saved">0%</b></span><span class="muted grow">Rough count, about 4 characters per token.</span><button id="dl">Save .txt</button><button class="primary" id="copy">Copy packed context</button></div>
+ <textarea id="out" readonly style="min-height:280px"></textarea>
+</section>
+</main>
+<script>
+const KEY='context-packer.state';
+const OPTS=['o-trail','o-blank','o-json','o-indent','o-comments','o-dupes','o-ts','o-max','o-wrap'];
+let srcs=[];
+const save=debounce(()=>{const o={};OPTS.forEach(id=>{const e=$('#'+id);o[id]=e.type==='checkbox'?e.checked:e.value});if(!store.set(KEY,{srcs,task:$('#task').value,o}))toast('Too large to autosave. Copy it out before closing.')},400);
+function render(){const box=$('#sources');box.innerHTML='';srcs.forEach((s,i)=>{const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3);background:var(--surface-2)';
+ d.innerHTML='<div class="row"><input class="grow" placeholder="Label, e.g. app.py, error log, spec" aria-label="Source label"><span class="stat">≈ <b></b> tok</span><button class="danger small" title="Remove this source" aria-label="Remove this source">✕</button></div><textarea style="margin-top:var(--s2)" placeholder="Paste content…" aria-label="Source content"></textarea>';
+ const inp=d.querySelector('input'),ta=d.querySelector('textarea'),m=d.querySelector('.stat b');inp.value=s.name;ta.value=s.text;m.textContent=estTok(s.text);
+ inp.oninput=()=>{s.name=inp.value;pack()};ta.oninput=()=>{s.text=ta.value;m.textContent=estTok(s.text);pack()};
+ d.querySelector('button').onclick=()=>{srcs.splice(i,1);if(!srcs.length)srcs.push({name:'',text:''});render()};box.appendChild(d)});pack()}
+function stripComments(t,name){const ext=(name.split('.').pop()||'').toLowerCase();
+ if(['py','sh','rb','yaml','yml','toml','ps1','r','ini','conf','bat'].includes(ext))return t.split('\n').filter(l=>!/^\s*(#(?!!)|::|rem\s)/i.test(l)).join('\n');
+ if(['html','htm','xml','svg','md','vue'].includes(ext))return t.replace(/<!--[\s\S]*?-->/g,'');
+ if(['sql','lua'].includes(ext))return t.split('\n').filter(l=>!/^\s*--/.test(l)).join('\n');
+ // C-like (js, ts, cs, java, c, cpp, go, css): block comments and whole-line // comments only, so URLs inside strings survive
+ return t.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').filter(l=>!/^\s*\/\//.test(l)).join('\n')}
+function compress(t,name){let x=t.replace(/\r\n?/g,'\n');
+ if($('#o-json').checked){try{return JSON.stringify(JSON.parse(x))}catch(e){}}
+ if($('#o-comments').checked)x=stripComments(x,name);
+ if($('#o-ts').checked)x=x.replace(/^[ \t]*\[?\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\]?[ \t]*/gm,'');
+ if($('#o-trail').checked)x=x.replace(/[ \t]+$/gm,'');
+ if($('#o-indent').checked)x=x.replace(/^(?: {4}|\t)+/gm,m=>' '.repeat(m.replace(/\t/g,'    ').length/4));
+ if($('#o-dupes').checked){const out=[];let prev=null,n=0;const flush=()=>{if(n)out.push('  … (previous line repeated '+n+'×)');n=0};
+  for(const l of x.split('\n')){if(l===prev&&l.trim()){n++;continue}flush();out.push(l);prev=l}flush();x=out.join('\n')}
+ if($('#o-blank').checked)x=x.replace(/\n{3,}/g,'\n\n').trim();
+ const max=+$('#o-max').value||0;if(max>0){const L=x.split('\n');if(L.length>max){const h=Math.ceil(max*0.6),tl=max-h;x=[...L.slice(0,h),'… ['+(L.length-max)+' lines omitted] …',...(tl?L.slice(-tl):[])].join('\n')}}
+ return x}
+function pack(){const wrap=$('#o-wrap').value;let before=0;const parts=[];
+ srcs.filter(s=>s.text.trim()).forEach((s,i)=>{before+=s.text.length;const name=(s.name||'source_'+(i+1)).trim();const body=compress(s.text,name);
+  if(wrap==='xml')parts.push('<doc name="'+name.replace(/"/g,"'")+'">\n'+body+'\n</doc>');
+  else if(wrap==='md'){const ext=name.includes('.')?name.split('.').pop():'';parts.push('### '+name+'\n```'+ext+'\n'+body+'\n```')}
+  else parts.push('=== '+name+' ===\n'+body)});
+ let out=parts.length?(wrap==='xml'?'<context>\n'+parts.join('\n')+'\n</context>':parts.join('\n\n')):'';
+ const task=$('#task').value.trim();if(task){before+=task.length;out+=(out?'\n\n':'')+(wrap==='xml'?'<task>\n'+task+'\n</task>':'Task: '+task)}
+ $('#out').value=out;const b=Math.ceil(before/4),a=estTok(out);$('#s-before').textContent=b;$('#s-after').textContent=a;$('#s-saved').textContent=b?Math.max(0,Math.round((1-a/b)*100))+'%':'0%';save()}
+async function loadFiles(list){for(const f of list){if(f.size>5e6){toast(f.name+' skipped (over 5 MB)');continue}srcs.push({name:f.name,text:await f.text()})}srcs=srcs.filter(s=>s.text.trim()||s.name.trim());render();toast('Added '+list.length+' file(s)')}
+$('#add').onclick=()=>{srcs.push({name:'',text:''});render();$$('#sources input').pop().focus()};
+$('#pick').onclick=()=>$('#files').click();$('#files').onchange=e=>{loadFiles([...e.target.files]);e.target.value=''};
+$('#clear').onclick=()=>{if(confirm('Remove all sources and the task?')){srcs=[{name:'',text:''}];$('#task').value='';render()}};
+OPTS.forEach(id=>{const e=$('#'+id);e.oninput=e.onchange=pack});$('#task').oninput=pack;
+$('#copy').onclick=()=>copyText($('#out').value);$('#dl').onclick=()=>download('context.txt',$('#out').value);
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)loadFiles([...e.dataTransfer.files])});
+const st=store.get(KEY,null);if(st){Object.entries(st.o||{}).forEach(([id,v])=>{const e=$('#'+id);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});$('#task').value=st.task||'';srcs=Array.isArray(st.srcs)?st.srcs:[]}
+if(!srcs.length)srcs.push({name:'',text:''});render();
+window.TB_RECEIVE=(t,from)=>{srcs=srcs.filter(s=>s.text.trim()||s.name.trim());srcs.push({name:from?('from '+from).slice(0,60):'sent text',text:t});render();};
+</script>
+</body></html>

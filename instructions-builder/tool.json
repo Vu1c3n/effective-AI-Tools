@@ -1,0 +1,1 @@
+{"name": "Custom Instructions Builder", "description": "Build standing instructions for Claude, ChatGPT or any system prompt, with saved profiles. Offline.", "icon": "\ud83e\udded", "order": 100, "version": "1.1.0", "bundled": true, "category": "write"}

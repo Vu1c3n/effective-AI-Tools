@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>JSON Kit</title><style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);--bg-2:light-dark(#e8dfd0,#141920);--surface:light-dark(#fffdf9,#1a1f26);--surface-2:light-dark(#f6f0e6,#222831);--field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);--mute:light-dark(#5a554d,#aaa498);--line:light-dark(#e0d7c9,#2b323d);--line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);--iron-deep:light-dark(#25324c,#2b3b5a);--iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);--ember-ink:light-dark(#ffffff,#1c0d03);--ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);--ok-soft:light-dark(#e3f3ea,#15291e);--warn:light-dark(#94470a,#f5b45c);--warn-soft:light-dark(#fdf1e1,#33260f);--err:light-dark(#b42318,#ff9a90);--err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));--sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;--t-l:clamp(1.06rem,1rem + .3vw,1.22rem);--t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);--ease:cubic-bezier(.2,.7,.2,1)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+code{font:.9em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px);min-width:0}
+.card.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0 0 var(--s3);color:var(--iron);display:flex;align-items:center;gap:10px}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+label{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1)}
+textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;display:block;font:16px/1.5 var(--f-mono)}
+select{min-height:44px;cursor:pointer;width:auto!important;max-width:100%}
+:is(textarea,select,input):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{accent-color:var(--ember);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:var(--t-s);font-weight:400;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button.primary{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.primary:hover{background:color-mix(in oklab,var(--ember) 86%,#000)}
+button.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.small{min-height:36px;padding:6px 10px;font-size:var(--t-s)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}.grow{flex:1 1 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 var(--s4)}
+.stat{display:inline-flex;gap:4px;align-items:baseline;background:var(--iron-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:var(--t-xs);color:var(--mute)}.stat b{color:var(--iron);font-size:var(--t-s)}
+.muted{color:var(--mute);font-size:var(--t-s)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--iron-deep);color:#fff;padding:10px 16px;border-radius:var(--r2);font-weight:600;box-shadow:var(--sh2);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none;z-index:50}.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted.grow{flex-basis:220px}
+</style><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const estTok=t=>Math.ceil((t||'').length/4);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copyText(t){if(!t){toast('Nothing to copy');return}try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function debounce(f,ms=300){let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}}
+// Toolbox "Send to tool": the app fires this event with {text, from}. A tool that handles it calls preventDefault().
+window.addEventListener('toolbox-receive',e=>{if(typeof window.TB_RECEIVE!=='function')return;e.preventDefault();try{window.TB_RECEIVE(String(e.detail&&e.detail.text||''),String(e.detail&&e.detail.from||''))}catch(err){}toast('Received '+(e.detail&&e.detail.text||'').length.toLocaleString('en-US')+' characters')});
+</script></head><body>
+<style>
+.fld{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(120px,1fr) minmax(120px,1.6fr) auto auto;gap:var(--s2);align-items:center;margin-bottom:var(--s2)}
+@media(max-width:760px){.fld{grid-template-columns:1fr 1fr;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r2)}.fld .wide{grid-column:1/-1}}
+.fld select{width:100%!important}
+.tabs{justify-self:start;display:inline-flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r2)}
+.tabs button{min-height:38px;border:0;background:transparent;color:var(--mute)}.tabs button[aria-pressed=true]{background:var(--surface);color:var(--ember);box-shadow:var(--sh1),inset 0 0 0 1px color-mix(in oklab,var(--ember) 35%,transparent)}
+#issues{margin:var(--s2) 0 0;padding-left:1.2em}#issues li{margin:2px 0}.okc{color:var(--ok)}.badc{color:var(--err)}.fixc{color:var(--warn)}
+</style>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">🧩</span><div><h1>JSON Kit</h1><p class="sub">Get clean structured data out of any AI. Describe the fields once to get format instructions (and a JSON Schema for APIs). Then paste the reply to extract, repair, check and export it.</p></div></div><span class="pill">Runs in your browser · 0 AI tokens</span></header>
+<main>
+<section class="card">
+ <h2><span class="step">1</span>Describe the data you want</h2>
+ <div class="row" style="gap:var(--s2) var(--s4)"><label class="chk">The AI returns <select id="root"><option value="array">a list of items</option><option value="object">one item</option></select></label><span class="grow"></span><button id="addf">+ Add field</button></div>
+ <div id="fields" style="margin-top:var(--s3)"></div>
+ <p class="muted">Types: <b>enum</b> takes allowed values separated by commas in the notes box. <b>date</b> means YYYY-MM-DD.</p>
+</section>
+<section class="card">
+ <h2><span class="step">2</span>Send this with your prompt</h2>
+ <div class="tabs" role="group"><button data-v="prompt" aria-pressed="true">Format instructions</button><button data-v="schema" aria-pressed="false">JSON Schema (for APIs)</button></div>
+ <textarea id="spec" readonly style="min-height:200px;margin-top:var(--s3)"></textarea>
+ <div class="row" style="margin-top:var(--s3)"><span class="stat">≈ <b id="spec-tok">0</b> tokens</span><span class="grow"></span><button class="primary" id="spec-copy">Copy</button></div>
+</section>
+<section class="card hero">
+ <h2><span class="step">3</span>Paste the AI's reply</h2>
+ <textarea id="reply" style="min-height:160px" placeholder="Paste the whole reply. Prose, code fences and small JSON mistakes are fine."></textarea>
+ <div id="status" style="margin-top:var(--s3)" aria-live="polite"></div>
+ <ul id="issues"></ul>
+ <label for="clean">Clean JSON</label>
+ <textarea id="clean" readonly style="min-height:200px"></textarea>
+ <div class="row" style="margin-top:var(--s3)"><button id="fix-copy">Copy fix-up prompt</button><span class="grow"></span><button id="csv">Save as CSV</button><button id="jsonsave">Save .json</button><button class="primary" id="clean-copy">Copy JSON</button></div>
+</section>
+</main>
+<script>
+const KEY='json-kit.state';const TYPES=['string','number','integer','boolean','enum','date','string[]','number[]','object'];
+let fields=[{name:'title',type:'string',req:true,note:'short task name'},{name:'priority',type:'enum',req:true,note:'low, medium, high'},{name:'due',type:'date',req:false,note:''},{name:'tags',type:'string[]',req:false,note:''}];
+let view='prompt',lastData=null;
+const enumVals=f=>f.note.split(',').map(s=>s.trim()).filter(Boolean);
+function renderFields(){const box=$('#fields');box.innerHTML='';fields.forEach((f,i)=>{const d=document.createElement('div');d.className='fld';
+ d.innerHTML='<input placeholder="field_name" aria-label="Field name"><select aria-label="Type">'+TYPES.map(t=>'<option>'+t+'</option>').join('')+'</select><input class="wide" aria-label="Notes"><label class="chk"><input type="checkbox">Required</label><button class="danger small" aria-label="Remove field">✕</button>';
+ const [n,note]=d.querySelectorAll('input'),sel=d.querySelector('select'),rq=d.querySelector('input[type=checkbox]');n.value=f.name;sel.value=f.type;note.value=f.note;rq.checked=f.req;
+ note.placeholder=f.type==='enum'?'Allowed values: a, b, c':'What it means (optional)';
+ n.oninput=()=>{f.name=n.value.trim();upd()};sel.onchange=()=>{f.type=sel.value;note.placeholder=f.type==='enum'?'Allowed values: a, b, c':'What it means (optional)';upd()};note.oninput=()=>{f.note=note.value;upd()};rq.onchange=()=>{f.req=rq.checked;upd()};
+ d.querySelector('button').onclick=()=>{fields.splice(i,1);renderFields();upd()};box.appendChild(d)})}
+function example(f){switch(f.type){case'number':return 1.5;case'integer':return 1;case'boolean':return true;case'enum':return enumVals(f)[0]||'value';case'date':return '2025-01-31';case'string[]':return['a','b'];case'number[]':return[1,2];case'object':return{};default:return f.note?'<'+f.note+'>':'text'}}
+function schemaOf(f){const s={};switch(f.type){case'enum':s.type='string';s.enum=enumVals(f);break;case'date':s.type='string';s.format='date';break;case'string[]':s.type='array';s.items={type:'string'};break;case'number[]':s.type='array';s.items={type:'number'};break;default:s.type=f.type}
+ if(f.note&&f.type!=='enum')s.description=f.note;if(!f.req)s.type=[].concat(s.type,'null');return s}
+function itemSchema(){const fs=fields.filter(f=>f.name);return{type:'object',properties:Object.fromEntries(fs.map(f=>[f.name,schemaOf(f)])),required:fs.map(f=>f.name),additionalProperties:false}}
+function buildSpec(){const fs=fields.filter(f=>f.name);const arr=$('#root').value==='array';
+ if(view==='schema'){const s=arr?{type:'object',properties:{items:{type:'array',items:itemSchema()}},required:['items'],additionalProperties:false}:itemSchema();
+  return JSON.stringify({$schema:'https://json-schema.org/draft/2020-12/schema',...s},null,2)+(arr?'\n\n// Many structured-output APIs need an object at the top, so the list is wrapped in "items". JSON Kit accepts both.':'')}
+ const lines=fs.map(f=>{let t=f.type==='enum'?'one of: '+enumVals(f).map(v=>'"'+v+'"').join(', '):f.type==='date'?'string, YYYY-MM-DD':f.type==='string[]'?'array of strings':f.type==='number[]'?'array of numbers':f.type;return '- "'+f.name+'" ('+t+(f.req?', required':', or null if unknown')+')'+(f.note&&f.type!=='enum'?': '+f.note:'')});
+ const ex=Object.fromEntries(fs.map(f=>[f.name,example(f)]));
+ return 'Return only valid JSON: no prose before or after, no code fences, no comments.\nThe JSON must be '+(arr?'an array of objects. Each object has':'one object with')+' exactly these fields:\n'+lines.join('\n')+'\nUse double quotes. Do not add other fields. Do not guess: use null for an optional value you do not know.\nExample of the shape:\n'+JSON.stringify(arr?[ex]:ex)}
+// ---------- repair ----------
+function extract(t){const fence=t.match(/```(?:json|JSON)?\s*\n([\s\S]*?)(?:```|$)/);if(fence&&/[\[{]/.test(fence[1]))return fence[1];
+ const i=t.search(/[\[{]/);if(i<0)return t;const open=t[i],close=open==='{'?'}':']';const j=t.lastIndexOf(close);return j>i?t.slice(i,j+1):t.slice(i)}
+function repair(src){const notes=[];let s=src.replace(/^\uFEFF/,'');
+ const parts=[];let code='',i=0,strs=[];
+ while(i<s.length){const c=s[i];
+  if(c==='"'||c==="'"||c==='\u201C'||c==='\u201D'||c==='\u2018'||c==='\u2019'){const curly=c>'~';if(curly)notes.push('Replaced curly quotes');const close=c==='"'?'"':c==="'"?"'":(c==='\u201C'||c==='\u201D')?'\u201D"':'\u2019\'';let j=i+1,v='';while(j<s.length&&!close.includes(s[j])){if(s[j]==='\\'){v+=s[j]+(s[j+1]??'');j+=2;continue}if(s[j]==='\n'){v+='\\n';j++;continue}v+=s[j++]}
+   if(c!=='"'){v=v.replace(/\\'/g,"'").replace(/(^|[^\\])"/g,'$1\\"');notes.push('Converted single quotes')}
+   if(j>=s.length)notes.push('Closed an unfinished string');strs.push('"'+v+'"');code+='\u0000'+(strs.length-1)+'\u0000';i=j+1;continue}
+  if(c==='/'&&s[i+1]==='/'){while(i<s.length&&s[i]!=='\n')i++;notes.push('Removed comments');continue}
+  if(c==='/'&&s[i+1]==='*'){const e=s.indexOf('*/',i+2);i=e<0?s.length:e+2;notes.push('Removed comments');continue}
+  code+=c;i++}
+ let c2=code.replace(/([{,]\s*)([A-Za-z_$][\w$-]*)\s*:/g,'$1"$2":');if(c2!==code)notes.push('Quoted bare keys');code=c2;
+ c2=code.replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false').replace(/\b(?:None|undefined|NaN)\b/g,'null');if(c2!==code)notes.push('Fixed True/False/None/undefined');code=c2;
+ c2=code.replace(/,(\s*[}\]])/g,'$1');if(c2!==code)notes.push('Removed trailing commas');code=c2;
+ c2=code.replace(/([}\]"\d]|true|false|null|\u0000)(\s*\n\s*)(?=[{"\u0000\[])/g,(m,a,b)=>a+','+b);if(c2!==code)notes.push('Added missing commas between lines');code=c2;
+ // close open brackets (truncated output)
+ const st=[];for(const ch of code){if(ch==='{'||ch==='[')st.push(ch);else if(ch==='}'||ch===']')st.pop()}
+ if(st.length){code=code.replace(/[\s,:]+$/,'');code+=st.reverse().map(b=>b==='{'?'}':']').join('');notes.push('Closed '+st.length+' unclosed bracket(s): the reply was probably cut off')}
+ const out=code.replace(/\u0000(\d+)\u0000/g,(_,n)=>strs[+n]);return{out,notes:[...new Set(notes)]}}
+// ---------- validate ----------
+function typeOk(f,v){if(v===null)return !f.req;switch(f.type){case'string':return typeof v==='string';case'number':return typeof v==='number';case'integer':return Number.isInteger(v);case'boolean':return typeof v==='boolean';
+ case'enum':return enumVals(f).includes(v);case'date':return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v));case'string[]':return Array.isArray(v)&&v.every(x=>typeof x==='string');case'number[]':return Array.isArray(v)&&v.every(x=>typeof x==='number');case'object':return v&&typeof v==='object'&&!Array.isArray(v)}return true}
+function validate(data){const fs=fields.filter(f=>f.name);if(!fs.length)return[];const errs=[];const arr=$('#root').value==='array';
+ if(arr&&!Array.isArray(data)&&data&&Array.isArray(data.items))data=data.items;
+ const items=arr?(Array.isArray(data)?data:(errs.push('Expected a list, got '+(Array.isArray(data)?'a list':typeof data)),[data])):[data];
+ if(!arr&&Array.isArray(data)){errs.push('Expected one object, got a list');return errs}
+ items.forEach((it,k)=>{const at=arr?'Item '+(k+1)+': ':'';if(!it||typeof it!=='object'||Array.isArray(it)){errs.push(at+'not an object');return}
+  fs.forEach(f=>{if(!(f.name in it)){if(f.req)errs.push(at+'missing "'+f.name+'"');return}if(!typeOk(f,it[f.name]))errs.push(at+'"'+f.name+'" should be '+(f.type==='enum'?'one of '+enumVals(f).join(', '):f.type)+(it[f.name]===null?' (required, got null)':', got '+JSON.stringify(it[f.name]).slice(0,40)))});
+  Object.keys(it).forEach(k2=>{if(!fs.some(f=>f.name===k2))errs.push(at+'extra field "'+k2+'"')})});
+ return errs}
+let lastErrs=[];
+function check(){const t=$('#reply').value;$('#issues').innerHTML='';lastData=null;lastErrs=[];
+ if(!t.trim()){$('#status').innerHTML='<span class="muted">Waiting for a reply.</span>';$('#clean').value='';save();return}
+ const raw=extract(t);let data,notes=[];try{data=JSON.parse(raw)}catch(e){const r=repair(raw);notes=r.notes;try{data=JSON.parse(r.out)}catch(e2){$('#status').innerHTML='<b class="badc">✗ Could not repair this JSON.</b> <span class="muted">'+esc(e2.message)+'</span>';$('#clean').value=r.out;lastErrs=['The reply is not valid JSON ('+e2.message+')'];save();return}}
+ lastData=data;$('#clean').value=JSON.stringify(data,null,2);const errs=validate(data);lastErrs=errs;
+ const li=(c,s)=>{const x=document.createElement('li');x.className=c;x.textContent=s;$('#issues').appendChild(x)};
+ notes.forEach(n=>li('fixc','Repaired: '+n));errs.slice(0,40).forEach(e=>li('badc',e));if(errs.length>40)li('badc','…and '+(errs.length-40)+' more');
+ const n=Array.isArray(data)?data.length+' item(s)':'1 object';
+ $('#status').innerHTML=errs.length?'<b class="badc">✗ Valid JSON ('+n+'), but '+errs.length+' problem(s) with your fields.</b>':'<b class="okc">✓ Valid JSON, '+n+(fields.some(f=>f.name)?', matches your fields':'')+(notes.length?' after repair':'')+'.</b>';save()}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function toCsv(d){if(d&&!Array.isArray(d)&&Array.isArray(d.items))d=d.items;const rows=Array.isArray(d)?d:[d];const cols=[...new Set(rows.flatMap(r=>r&&typeof r==='object'?Object.keys(r):[]))];
+ const cell=v=>{if(v==null)return'';if(typeof v==='object')v=Array.isArray(v)&&v.every(x=>typeof x!=='object')?v.join('; '):JSON.stringify(v);v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ return [cols.join(','),...rows.map(r=>cols.map(c=>cell(r?.[c])).join(','))].join('\r\n')}
+function upd(){$('#spec').value=buildSpec();$('#spec-tok').textContent=estTok($('#spec').value);if($('#reply').value.trim())check();else save()}
+const save=debounce(()=>store.set(KEY,{fields,root:$('#root').value,view,reply:$('#reply').value}),400);
+$$('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;$$('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+$('#addf').onclick=()=>{fields.push({name:'',type:'string',req:false,note:''});renderFields();upd();$$('#fields .fld input')[(fields.length-1)*3].focus()};
+$('#root').onchange=upd;$('#reply').oninput=debounce(check,250);
+$('#spec-copy').onclick=()=>copyText($('#spec').value.replace(/\n\n\/\/.*$/s,''));$('#clean-copy').onclick=()=>copyText($('#clean').value);
+$('#jsonsave').onclick=()=>lastData!=null?download('data.json',$('#clean').value,'application/json'):toast('No valid JSON yet');
+$('#csv').onclick=()=>lastData!=null?download('data.csv','\uFEFF'+toCsv(lastData),'text/csv'):toast('No valid JSON yet');
+$('#fix-copy').onclick=()=>{if(!lastErrs.length)return toast(lastData!=null?'Nothing to fix':'Paste a reply first');copyText('Your JSON has these problems:\n'+lastErrs.slice(0,30).map(e=>'- '+e).join('\n')+'\n\nSend the corrected JSON only, following the format I gave you. No prose, no code fences.')};
+const st=store.get(KEY,null);if(st){if(Array.isArray(st.fields))fields=st.fields;if(st.root)$('#root').value=st.root;view=st.view||'prompt';$('#reply').value=st.reply||'';$$('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===view))}
+renderFields();upd();check();
+window.TB_RECEIVE=t=>{$('#reply').value=t;check();};
+</script>
+</body></html>

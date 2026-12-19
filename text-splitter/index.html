@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Long Text Splitter</title><style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);--bg-2:light-dark(#e8dfd0,#141920);--surface:light-dark(#fffdf9,#1a1f26);--surface-2:light-dark(#f6f0e6,#222831);--field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);--mute:light-dark(#5a554d,#aaa498);--line:light-dark(#e0d7c9,#2b323d);--line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);--iron-deep:light-dark(#25324c,#2b3b5a);--iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);--ember-ink:light-dark(#ffffff,#1c0d03);--ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);--ok-soft:light-dark(#e3f3ea,#15291e);--warn:light-dark(#94470a,#f5b45c);--warn-soft:light-dark(#fdf1e1,#33260f);--err:light-dark(#b42318,#ff9a90);--err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));--sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;--t-l:clamp(1.06rem,1rem + .3vw,1.22rem);--t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);--ease:cubic-bezier(.2,.7,.2,1)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+code{font:.9em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px);min-width:0}
+.card.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0 0 var(--s3);color:var(--iron);display:flex;align-items:center;gap:10px}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+label{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1)}
+textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;display:block;font:16px/1.5 var(--f-mono)}
+select{min-height:44px;cursor:pointer;width:auto!important;max-width:100%}
+:is(textarea,select,input):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{accent-color:var(--ember);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:var(--t-s);font-weight:400;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button.primary{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.primary:hover{background:color-mix(in oklab,var(--ember) 86%,#000)}
+button.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.small{min-height:36px;padding:6px 10px;font-size:var(--t-s)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}.grow{flex:1 1 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 var(--s4)}
+.stat{display:inline-flex;gap:4px;align-items:baseline;background:var(--iron-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:var(--t-xs);color:var(--mute)}.stat b{color:var(--iron);font-size:var(--t-s)}
+.muted{color:var(--mute);font-size:var(--t-s)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--iron-deep);color:#fff;padding:10px 16px;border-radius:var(--r2);font-weight:600;box-shadow:var(--sh2);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none;z-index:50}.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted.grow{flex-basis:220px}
+</style><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const estTok=t=>Math.ceil((t||'').length/4);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copyText(t){if(!t){toast('Nothing to copy');return}try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function debounce(f,ms=300){let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}}
+// Toolbox "Send to tool": the app fires this event with {text, from}. A tool that handles it calls preventDefault().
+window.addEventListener('toolbox-receive',e=>{if(typeof window.TB_RECEIVE!=='function')return;e.preventDefault();try{window.TB_RECEIVE(String(e.detail&&e.detail.text||''),String(e.detail&&e.detail.from||''))}catch(err){}toast('Received '+(e.detail&&e.detail.text||'').length.toLocaleString('en-US')+' characters')});
+</script></head><body>
+<style>
+.chunks{display:grid;gap:var(--s3)}
+.chunk{border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2);padding:var(--s3)}
+.chunk.sent{border-color:var(--ok);background:color-mix(in oklab,var(--ok-soft) 60%,var(--surface-2))}
+.chunk pre{margin:var(--s2) 0 0;max-height:140px;overflow:auto;white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 var(--f-mono);color:var(--mute)}
+.chunk h3{margin:0;font:700 var(--t-m)/1.3 var(--f-body);color:var(--iron)}
+</style>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✂️</span><div><h1>Long Text Splitter</h1><p class="sub">Text too long for one message? Split it into numbered parts under a token limit, at paragraph or sentence breaks, with instructions so the AI waits for every part before answering.</p></div></div><span class="pill">Runs in your browser · 0 AI tokens</span></header>
+<main>
+<section class="card">
+ <h2><span class="step">1</span>Your long text</h2>
+ <textarea id="src" style="min-height:200px" placeholder="Paste a long document, transcript, code file or log…"></textarea>
+ <div class="row" style="margin-top:var(--s2)"><span class="stat">Words <b id="w">0</b></span><span class="stat">≈ <b id="t">0</b> tokens</span><span class="grow"></span><button id="pick">Load a file…</button><input type="file" id="file" hidden><button class="danger" id="clear">Clear</button></div>
+ <label for="task">What should the AI do once it has every part? (goes in the last part)</label>
+ <textarea id="task" style="min-height:64px;font-family:var(--f-body)" placeholder="e.g. Summarize the whole document in 10 bullets, then list every deadline."></textarea>
+</section>
+<section class="card">
+ <h2><span class="step">2</span>Settings</h2>
+ <div class="row" style="gap:var(--s2) var(--s4)">
+  <label class="chk">Max tokens per part <input type="number" id="max" value="3000" min="200" step="100" style="width:120px"></label>
+  <label class="chk">Break at <select id="at"><option value="para">Paragraphs, then sentences</option><option value="line">Lines (code, logs, CSV)</option><option value="sent">Sentences</option></select></label>
+  <label class="chk">Overlap <select id="ov"><option value="0">None</option><option value="1">1 unit</option><option value="2">2 units</option></select></label>
+  <label class="chk"><input type="checkbox" id="hold" checked>Tell the AI to wait for all parts</label>
+ </div>
+ <p class="muted">Free chat apps often cap a message at a few thousand tokens. Token counts are rough (about 4 characters each), so leave some margin. Overlap repeats the last paragraph or line of a part at the start of the next, to keep context across the cut.</p>
+</section>
+<section class="card hero">
+ <h2><span class="step">3</span>Send these in order</h2>
+ <div class="row" style="margin-bottom:var(--s3)"><span class="stat">Parts <b id="n">0</b></span><span class="stat">Sent <b id="sent">0</b></span><span class="muted grow">Each Copy marks the part as sent.</span><button id="reset">Unmark all</button><button id="dl">Save all as .txt</button></div>
+ <div class="chunks" id="chunks"><p class="muted">Paste text above to see the parts.</p></div>
+</section>
+</main>
+<script>
+const KEY='text-splitter.state';let parts=[],sent=new Set();
+const save=debounce(()=>{if(!store.set(KEY,{src:$('#src').value,task:$('#task').value,max:$('#max').value,at:$('#at').value,ov:$('#ov').value,hold:$('#hold').checked,sent:[...sent]}))store.set(KEY,{src:'',task:$('#task').value,max:$('#max').value,at:$('#at').value,ov:$('#ov').value,hold:$('#hold').checked,sent:[]})},400);
+function units(t,mode){t=t.replace(/\r\n?/g,'\n');
+ if(mode==='line')return t.split('\n').map(l=>l+'\n');
+ if(mode==='sent')return t.match(/[^.!?\n]+(?:[.!?]+["')\]]*\s*|\n+|$)/g)||[t];
+ return t.split(/(?<=\n\s*\n)/)}
+function splitBig(u,limit){// a unit that alone is too big: break by sentence, then by hard length
+ if(estTok(u)<=limit)return[u];const s=u.match(/[^.!?\n]+(?:[.!?]+\s*|\n+|$)/g)||[u];const out=[];let cur='';
+ for(const x of s){if(estTok(x)>limit){if(cur){out.push(cur);cur=''}for(let i=0;i<x.length;i+=limit*4)out.push(x.slice(i,i+limit*4));continue}
+  if(estTok(cur+x)>limit&&cur){out.push(cur);cur=''}cur+=x}if(cur)out.push(cur);return out}
+function split(){const src=$('#src').value;$('#w').textContent=(src.match(/\S+/g)||[]).length;$('#t').textContent=estTok(src);
+ const hold=$('#hold').checked;const head=120,limit=Math.max(150,(+$('#max').value||3000)-head);const ov=+$('#ov').value;
+ const us=units(src,$('#at').value).flatMap(u=>splitBig(u,limit));const groups=[];let cur=[];let curLen=0;
+ for(const u of us){if(curLen+estTok(u)>limit&&cur.length){groups.push(cur);cur=ov?cur.slice(-ov).filter(x=>estTok(x)<limit/3):[];curLen=cur.reduce((n,x)=>n+estTok(x),0)}cur.push(u);curLen+=estTok(u)}
+ if(cur.join('').trim())groups.push(cur);
+ const N=groups.length,task=$('#task').value.trim();
+ parts=groups.map((g,i)=>{const body=g.join('').trim();const k=i+1;let p='';
+  if(N===1)return (body+(task?'\n\n'+task:'')).trim();
+  if(k===1&&hold)p+='I will send a long text in '+N+' parts. After each part, reply only with "Received part X of '+N+'". Do not summarize or answer anything until you have part '+N+' of '+N+'.\n\n';
+  p+='[PART '+k+' OF '+N+']\n'+body+'\n[END OF PART '+k+' OF '+N+']';
+  if(k<N&&hold&&k>1)p+='\n\nReply only "Received part '+k+' of '+N+'".';
+  if(k===N)p+='\n\nThat was the last part. You now have the full text.'+(task?'\n\n'+task:' Confirm you have all '+N+' parts and wait for my question.');
+  return p});
+ sent=new Set([...sent].filter(i=>i<N));render();save()}
+function render(){$('#n').textContent=parts.length;$('#sent').textContent=sent.size;const box=$('#chunks');box.innerHTML='';
+ if(!parts.length){box.innerHTML='<p class="muted">Paste text above to see the parts.</p>';return}
+ parts.forEach((p,i)=>{const d=document.createElement('div');d.className='chunk'+(sent.has(i)?' sent':'');
+  d.innerHTML='<div class="row"><h3 class="grow"></h3><span class="stat">≈ <b></b> tokens</span><button class="small primary">Copy</button></div><pre></pre>';
+  d.querySelector('h3').textContent=(sent.has(i)?'✓ ':'')+'Part '+(i+1)+' of '+parts.length;d.querySelector('b').textContent=estTok(p);
+  const b=d.querySelector('button');if(sent.has(i)){b.classList.remove('primary');b.textContent='Copy again'}
+  d.querySelector('pre').textContent=p.length>1200?p.slice(0,600)+'\n…\n'+p.slice(-400):p;
+  b.onclick=()=>{copyText(p);sent.add(i);render();save()};box.appendChild(d)})}
+const splitD=debounce(split,250);
+$('#src').oninput=()=>{sent.clear();splitD()};$('#task').oninput=splitD;['#max','#at','#ov','#hold'].forEach(s=>$(s).onchange=$(s).oninput=()=>{sent.clear();splitD()});
+$('#reset').onclick=()=>{sent.clear();render();save()};
+$('#clear').onclick=()=>{if(confirm('Clear the text and task?')){$('#src').value='';$('#task').value='';sent.clear();split()}};
+$('#pick').onclick=()=>$('#file').click();$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>20e6)return toast('File too large (over 20 MB)');$('#src').value=await f.text();sent.clear();split()};
+$('#dl').onclick=()=>parts.length?download('parts.txt',parts.map((p,i)=>'===== MESSAGE '+(i+1)+' =====\n'+p).join('\n\n')):toast('Nothing to save');
+const st=store.get(KEY,null);if(st){$('#src').value=st.src||'';$('#task').value=st.task||'';if(st.max)$('#max').value=st.max;if(st.at)$('#at').value=st.at;if(st.ov)$('#ov').value=st.ov;if(typeof st.hold==='boolean')$('#hold').checked=st.hold;sent=new Set(st.sent||[])}
+const keep=new Set(sent);split();sent=new Set([...keep].filter(i=>i<parts.length));render();
+window.TB_RECEIVE=t=>{$('#src').value=t;sent.clear();split();};
+</script>
+</body></html>

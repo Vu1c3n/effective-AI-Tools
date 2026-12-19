@@ -1,0 +1,1 @@
+{"name": "JSON Kit", "description": "Format instructions and JSON Schema for AI output, then extract, repair, validate and export the reply. Offline.", "icon": "\ud83e\udde9", "order": 90, "version": "1.1.0", "bundled": true, "category": "answer"}

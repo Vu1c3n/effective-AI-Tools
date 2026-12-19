@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Output Cleaner</title><style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3eee6,#0f1216);--bg-2:light-dark(#e8dfd0,#141920);--surface:light-dark(#fffdf9,#1a1f26);--surface-2:light-dark(#f6f0e6,#222831);--field:light-dark(#fffefb,#11151a);
+ --ink:light-dark(#1b1f27,#ece7df);--mute:light-dark(#5a554d,#aaa498);--line:light-dark(#e0d7c9,#2b323d);--line-2:light-dark(#958873,#687487);
+ --iron:light-dark(#25324c,#b9c9ea);--iron-deep:light-dark(#25324c,#2b3b5a);--iron-soft:light-dark(#e5e9f1,#1d2738);
+ --ember:light-dark(#c2410c,#ff8b42);--ember-ink:light-dark(#ffffff,#1c0d03);--ember-soft:light-dark(#fcebdf,#3a2216);
+ --ok:light-dark(#1d7344,#72d39e);--ok-soft:light-dark(#e3f3ea,#15291e);--warn:light-dark(#94470a,#f5b45c);--warn-soft:light-dark(#fdf1e1,#33260f);--err:light-dark(#b42318,#ff9a90);--err-soft:light-dark(#fdecea,#3a1b19);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:8px;--r2:12px;--r3:18px;
+ --sh1:0 1px 2px light-dark(rgb(40 30 20/.07),rgb(0 0 0/.45));--sh2:0 18px 40px -22px light-dark(rgb(37 50 76/.45),rgb(0 0 0/.85));
+ --ring:0 0 0 3px light-dark(rgb(194 65 12/.32),rgb(255 139 66/.42));
+ --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+ --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --f-mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+ --t-xs:.78rem;--t-s:.875rem;--t-m:1rem;--t-l:clamp(1.06rem,1rem + .3vw,1.22rem);--t-xl:clamp(1.65rem,1.25rem + 1.5vw,2.35rem);--ease:cubic-bezier(.2,.7,.2,1)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 var(--t-m)/1.55 var(--f-body);
+ background:radial-gradient(900px 420px at 100% -8%,color-mix(in oklab,var(--ember) 15%,transparent),transparent 65%),radial-gradient(820px 540px at -12% 105%,color-mix(in oklab,var(--iron-deep) 16%,transparent),transparent 65%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+code{font:.9em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.top{max-width:1320px;margin:0 auto;padding:var(--s5) var(--s4) var(--s4);display:flex;gap:var(--s3) var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:var(--s3);align-items:center;min-width:0}
+.mark{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,var(--iron-deep),color-mix(in oklab,var(--iron-deep) 70%,#000));box-shadow:inset 0 -3px 0 rgb(255 139 66/.55),var(--sh2)}
+h1{font:700 var(--t-xl)/1.05 var(--f-display);letter-spacing:-.015em;margin:0;color:var(--iron)}
+.sub{margin:var(--s1) 0 0;color:var(--mute);font-size:var(--t-s);max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ember-soft);color:var(--ember);border:1px solid color-mix(in oklab,var(--ember) 30%,transparent);border-radius:999px;padding:5px 12px;font-size:var(--t-xs);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:0 var(--s4) var(--s7);display:grid;gap:var(--s4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh1);padding:clamp(14px,1.2vw + 8px,22px);min-width:0}
+.card.hero{border-top:3px solid var(--ember);box-shadow:var(--sh2)}
+h2{font:700 var(--t-l)/1.25 var(--f-display);margin:0 0 var(--s3);color:var(--iron);display:flex;align-items:center;gap:10px}
+.step{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--iron-deep);color:#fff;font:700 .82rem/1 var(--f-body)}
+label{display:block;font-size:var(--t-s);font-weight:600;color:var(--mute);margin:var(--s3) 0 var(--s1)}
+textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:96px;display:block;font:16px/1.5 var(--f-mono)}
+select{min-height:44px;cursor:pointer;width:auto!important;max-width:100%}
+:is(textarea,select,input):focus-visible{outline:none;border-color:var(--ember);box-shadow:var(--ring)}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{accent-color:var(--ember);width:20px;height:20px;margin:0;flex:none;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:var(--t-s);font-weight:400;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+button{font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;min-height:44px;padding:10px 16px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:transform .12s var(--ease),background-color .15s,border-color .15s}
+button:hover{background:color-mix(in oklab,var(--iron) 9%,var(--surface-2));border-color:var(--iron)}
+button:active{transform:translateY(1px) scale(.985)}
+button.primary{background:var(--ember);color:var(--ember-ink);border-color:var(--ember);box-shadow:0 8px 18px -10px var(--ember)}
+button.primary:hover{background:color-mix(in oklab,var(--ember) 86%,#000)}
+button.danger:hover{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+button.small{min-height:36px;padding:6px 10px;font-size:var(--t-s)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}.grow{flex:1 1 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 var(--s4)}
+.stat{display:inline-flex;gap:4px;align-items:baseline;background:var(--iron-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:var(--t-xs);color:var(--mute)}.stat b{color:var(--iron);font-size:var(--t-s)}
+.muted{color:var(--mute);font-size:var(--t-s)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--iron-deep);color:#fff;padding:10px 16px;border-radius:var(--r2);font-weight:600;box-shadow:var(--sh2);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s var(--ease);pointer-events:none;z-index:50}.toast.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.muted.grow{flex-basis:220px}
+</style><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const estTok=t=>Math.ceil((t||'').length/4);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copyText(t){if(!t){toast('Nothing to copy');return}try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function debounce(f,ms=300){let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}}
+// Toolbox "Send to tool": the app fires this event with {text, from}. A tool that handles it calls preventDefault().
+window.addEventListener('toolbox-receive',e=>{if(typeof window.TB_RECEIVE!=='function')return;e.preventDefault();try{window.TB_RECEIVE(String(e.detail&&e.detail.text||''),String(e.detail&&e.detail.from||''))}catch(err){}toast('Received '+(e.detail&&e.detail.text||'').length.toLocaleString('en-US')+' characters')});
+</script></head><body>
+<style>
+.prev{background:var(--field);border:1px solid var(--line-2);border-radius:var(--r2);padding:12px 16px;min-height:160px;max-height:65vh;overflow:auto;font:15px/1.6 var(--f-body)}
+.prev table{border-collapse:collapse;margin:8px 0}.prev th,.prev td{border:1px solid var(--line-2);padding:4px 8px;text-align:left}
+.prev pre{background:var(--surface-2);padding:8px;border-radius:8px;overflow:auto}.prev h1,.prev h2,.prev h3{font-family:var(--f-body);color:var(--ink);display:block;margin:12px 0 6px}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r2);flex-wrap:wrap}
+.seg button{min-height:38px;border:0;background:transparent;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--surface);color:var(--ember);box-shadow:var(--sh1),inset 0 0 0 1px color-mix(in oklab,var(--ember) 35%,transparent)}
+</style>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">🧽</span><div><h1>Output Cleaner</h1><p class="sub">Turn an AI answer into text you can use: plain text with no asterisks or pound signs, a clean email, tidy Markdown, or rich text that pastes into Word, Outlook or Gmail with real bold, lists and tables.</p></div></div><span class="pill">Runs in your browser · 0 AI tokens</span></header>
+<main>
+<section class="card">
+ <h2><span class="step">1</span>AI output</h2>
+ <textarea id="src" style="min-height:200px;font-family:var(--f-body)" placeholder="Paste the AI's answer, Markdown and all…"></textarea>
+</section>
+<section class="card">
+ <h2><span class="step">2</span>Clean up</h2>
+ <div class="seg" role="group" aria-label="Output type"><button data-m="plain" aria-pressed="true">Plain text</button><button data-m="email" aria-pressed="false">Email</button><button data-m="md" aria-pressed="false">Tidy Markdown</button><button data-m="rich" aria-pressed="false">Rich text (Word, Gmail)</button></div>
+ <div class="row" style="gap:var(--s1) var(--s4);margin-top:var(--s3)">
+  <label class="chk"><input type="checkbox" id="o-fluff" checked>Cut AI openers and closers</label>
+  <label class="chk"><input type="checkbox" id="o-dash" checked>Replace em dashes</label>
+  <label class="chk"><input type="checkbox" id="o-quotes" checked>Straight quotes</label>
+  <label class="chk"><input type="checkbox" id="o-emoji">Remove emoji</label>
+  <label class="chk"><input type="checkbox" id="o-cite" checked>Remove citation marks like [1]</label>
+  <label class="chk"><input type="checkbox" id="o-blank" checked>Collapse extra blank lines</label>
+ </div>
+ <div class="row" style="gap:var(--s2) var(--s4)"><label class="chk">Bullets become <select id="o-bullet"><option value="- ">- dash</option><option value="• ">• dot</option><option value="">nothing</option></select></label><label class="chk">Links become <select id="o-link"><option value="both">text (url)</option><option value="text">text only</option><option value="url">url only</option></select></label></div>
+</section>
+<section class="card hero">
+ <h2><span class="step">3</span>Result</h2>
+ <div class="row" style="margin-bottom:var(--s3)"><span class="stat">Before <b id="b">0</b> chars</span><span class="stat">After <b id="a">0</b> chars</span><span class="muted grow" id="hint"></span><button id="dl">Save file</button><button class="primary" id="copy">Copy</button></div>
+ <textarea id="out" readonly style="min-height:240px;font-family:var(--f-body)"></textarea>
+ <div class="prev" id="prev" hidden></div>
+</section>
+</main>
+<script>
+const KEY='output-cleaner.state';let mode='plain';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FLUFF=[/^\s*(?:(?:Great|Good|Excellent) question|Certainly|Absolutely|Of course|Sure(?: thing)?|Happy to help)[!.,]?[^\n]{0,80}?(?:[!.:]\s*|\n)/i,
+ /^\s*Here(?:'s| is| are) (?:a|an|the|your|some) [^\n]{0,80}?:\s*\n/i];
+const FLUFF_END=[/\n*\s*(?:I hope (?:this|that) helps|Let me know if|Feel free to|If you (?:have|need) any (?:other|more|further)|Would you like me to|Happy to help|Hope this helps)[^\n]*\s*$/i];
+function prep(t){let x=t.replace(/\r\n?/g,'\n');
+ if($('#o-fluff').checked){for(let k=0;k<2;k++){FLUFF.forEach(r=>x=x.replace(r,''));FLUFF_END.forEach(r=>x=x.replace(r,''))}}
+ if($('#o-cite').checked)x=x.replace(/\s?\[\d+(?:[,–-]\s?\d+)*\](?!\()/g,'').replace(/【[^】]*】/g,'');
+ if($('#o-dash').checked)x=x.replace(/\s*—\s*/g,', ').replace(/(\d)\s*–\s*(\d)/g,'$1-$2').replace(/\s+–\s+/g,', ');
+ if($('#o-quotes').checked)x=x.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...');
+ if($('#o-emoji').checked)x=x.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]\uFE0F?(?:\u200D[\p{Extended_Pictographic}]\uFE0F?)*\s?/gu,'');
+ return x}
+function linkTo(text,url){const m=$('#o-link').value;return m==='text'?text:m==='url'?url:(text===url?url:text+' ('+url+')')}
+function inlinePlain(s){return s.replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g,(_,a,b)=>linkTo(a,b)).replace(/`([^`]+)`/g,'$1').replace(/(\*\*|__)(.+?)\1/g,'$2').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g,'$1$2').replace(/(^|[^_\w])_(?!\s)([^_\n]+?)_(?!\w)/g,'$1$2').replace(/~~(.+?)~~/g,'$1')}
+function toPlain(x){const B=$('#o-bullet').value;const out=[];let inCode=false;const lines=x.split('\n');
+ for(let i=0;i<lines.length;i++){let l=lines[i];
+  if(/^\s*```/.test(l)){inCode=!inCode;continue}if(inCode){out.push(l);continue}
+  if(/^\s*\|.*\|\s*$/.test(l)){if(/^\s*\|?[\s:|-]+\|?\s*$/.test(l)&&l.includes('-'))continue;out.push(l.trim().replace(/^\||\|$/g,'').split('|').map(c=>inlinePlain(c.trim())).join('  |  '));continue}
+  if(/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(l)){out.push('');continue}
+  let m;
+  if(m=l.match(/^\s*#{1,6}\s+(.*?)\s*#*\s*$/)){const h=inlinePlain(m[1]);if(out.length&&out[out.length-1].trim())out.push('');out.push(h);continue}
+  if(m=l.match(/^(\s*)[-*+]\s+(?:\[( |x)\]\s+)?(.*)$/i)){const ind='  '.repeat(Math.min(3,Math.floor(m[1].replace(/\t/g,'  ').length/2)));out.push(ind+(m[2]?(m[2]===' '?'[ ] ':'[x] '):B)+inlinePlain(m[3]));continue}
+  if(m=l.match(/^(\s*)(\d+)[.)]\s+(.*)$/)){out.push('  '.repeat(Math.min(3,Math.floor(m[1].length/2)))+m[2]+'. '+inlinePlain(m[3]));continue}
+  if(m=l.match(/^\s*>\s?(.*)$/)){out.push('"'+inlinePlain(m[1])+'"');continue}
+  out.push(inlinePlain(l))}
+ return out.join('\n')}
+function tidyMd(x){return x.replace(/^(\s*)[*+](\s+)/gm,'$1-$2').replace(/^(#{1,6})([^#\s])/gm,'$1 $2').replace(/[ \t]+$/gm,'').replace(/__(.+?)__/g,'**$1**')}
+function inlineHtml(s){s=esc(s);return s.replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g,(_,a,b)=>/^(https?:|mailto:)/i.test(b)?'<a href="'+b+'">'+a+'</a>':a).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(\*\*|__)(.+?)\1/g,'<b>$2</b>').replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g,'$1<i>$2</i>').replace(/~~(.+?)~~/g,'<s>$1</s>')}
+function toHtml(x){const L=x.split('\n');const h=[];let i=0;const para=[];const flush=()=>{if(para.length){h.push('<p>'+para.map(inlineHtml).join('<br>')+'</p>');para.length=0}};
+ while(i<L.length){const l=L[i];let m;
+  if(/^\s*```/.test(l)){flush();const code=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))code.push(L[i++]);i++;h.push('<pre><code>'+esc(code.join('\n'))+'</code></pre>');continue}
+  if(!l.trim()){flush();i++;continue}
+  if(m=l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/)){flush();const n=Math.min(3,m[1].length);h.push('<h'+n+'>'+inlineHtml(m[2])+'</h'+n+'>');i++;continue}
+  if(/^\s*\|.*\|\s*$/.test(l)){flush();const rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i]))rows.push(L[i++]);const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());let t='<table>';rows.forEach((r,k)=>{if(/^\s*\|?[\s:|-]+\|?\s*$/.test(r)&&r.includes('-'))return;const tag=k===0?'th':'td';t+='<tr>'+cells(r).map(c=>'<'+tag+'>'+inlineHtml(c)+'</'+tag+'>').join('')+'</tr>'});h.push(t+'</table>');continue}
+  if(/^\s*([-*+]|\d+[.)])\s+/.test(l)){flush();const ordered=/^\s*\d/.test(l);let s='<'+(ordered?'ol':'ul')+'>';const base=l.match(/^\s*/)[0].length;
+   while(i<L.length&&/^\s*([-*+]|\d+[.)])\s+/.test(L[i])){const ind=L[i].match(/^\s*/)[0].length;const txt=L[i].replace(/^\s*([-*+]|\d+[.)])\s+/,'');s+='<li'+(ind>base?' style="margin-left:1.5em"':'')+'>'+inlineHtml(txt)+'</li>';i++}
+   h.push(s+'</'+(ordered?'ol':'ul')+'>');continue}
+  if(m=l.match(/^\s*>\s?(.*)$/)){flush();h.push('<blockquote>'+inlineHtml(m[1])+'</blockquote>');i++;continue}
+  if(/^\s*(?:---+|\*\*\*+)\s*$/.test(l)){flush();h.push('<hr>');i++;continue}
+  para.push(l);i++}
+ flush();return h.join('\n')}
+function run(){const src=$('#src').value;let x=prep(src);let out;
+ if(mode==='md')out=tidyMd(x);else if(mode==='rich')out=x;else out=toPlain(x);
+ if(mode==='email'){out=out.replace(/^\s*(?:Subject|Title):.*\n+/i,m=>m.trim()+'\n\n')}
+ if($('#o-blank').checked)out=out.replace(/\n{3,}/g,'\n\n').trim();
+ $('#out').hidden=mode==='rich';$('#prev').hidden=mode!=='rich';
+ if(mode==='rich'){$('#prev').innerHTML=src.trim()?toHtml(out):'<span class="muted">Preview appears here.</span>';$('#a').textContent=$('#prev').innerText.length;$('#hint').textContent='Copy puts formatted text on the clipboard. Paste it into Word, Outlook, Gmail or Docs.'}
+ else{$('#out').value=out;$('#a').textContent=out.length;$('#hint').textContent=mode==='email'?'Headings become plain lines, lists keep their bullets.':''}
+ $('#b').textContent=src.length;save()}
+const save=debounce(()=>{const o={};$$('input[id^=o-],select[id^=o-]').forEach(e=>o[e.id]=e.type==='checkbox'?e.checked:e.value);store.set(KEY,{src:$('#src').value,mode,o})},400);
+function setMode(m){mode=m;$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));run()}
+$$('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('#src').oninput=debounce(run,150);$$('input[id^=o-],select[id^=o-]').forEach(e=>e.onchange=run);
+$('#copy').onclick=async()=>{if(mode!=='rich')return copyText($('#out').value);const html=$('#prev').innerHTML,text=$('#prev').innerText;if(!$('#src').value.trim())return toast('Nothing to copy');
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);toast('Copied with formatting')}
+ catch(e){const r=document.createRange();r.selectNodeContents($('#prev'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();toast('Copied with formatting')}};
+$('#dl').onclick=()=>{if(mode==='rich')download('cleaned.html','<!DOCTYPE html><meta charset="utf-8">'+$('#prev').innerHTML,'text/html');else download(mode==='md'?'cleaned.md':'cleaned.txt',$('#out').value)};
+const st=store.get(KEY,null);if(st){$('#src').value=st.src||'';Object.entries(st.o||{}).forEach(([id,v])=>{const e=$('#'+id);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});mode=st.mode||'plain'}
+setMode(mode);
+window.TB_RECEIVE=t=>{$('#src').value=t;run();};
+</script>
+</body></html>

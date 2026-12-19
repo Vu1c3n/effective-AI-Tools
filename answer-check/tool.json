@@ -1,0 +1,1 @@
+{"name": "Answer Check", "description": "Flag claims to verify, hedges and filler in an AI answer, or diff two answers. Offline.", "icon": "\ud83d\udd0d", "order": 60, "version": "1.1.0", "bundled": true, "category": "answer"}
