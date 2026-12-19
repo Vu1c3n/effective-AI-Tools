@@ -21,3 +21,5 @@
     Prompt Forge AI: Has the same rules engine, auto-fill, sliders, and options as the No AI version, plus optional Gemini rewrites and Gemini auto-fill using your own free Google AI Studio key. Pasted material stays on your device, key saving is optional, and it includes a model picker with a refresh button.
 
 I vibed coded all this, so good luck using them. 
+
+ITS ALL HTML SO YOU CAN OPEN IN YOUR BROWSER. 
